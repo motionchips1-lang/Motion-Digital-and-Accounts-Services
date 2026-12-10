@@ -719,9 +719,16 @@ footer a {
 
     <hr>
 
-    <button class="btn" type="button" onclick="showPortalForm('serviceRequests')">
-      My Service Requests
-    </button>
+<button class="btn" type="button"
+onclick="
+document.getElementById('registerBox').style.display='block';
+document.getElementById('loginBox').style.display='none';
+document.getElementById('resetBox').style.display='none';
+document.getElementById('dashboardBox').style.display='none';
+document.getElementById('serviceRequestsBox').style.display='none';
+">
+Create Account
+</button>
 
     <h3>My Profile</h3>
     <p>View and update your personal information below.</p>
