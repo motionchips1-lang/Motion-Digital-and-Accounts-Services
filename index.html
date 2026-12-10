@@ -380,6 +380,46 @@ footer a{color:var(--gold)}
 <button class="btn" type="button" onclick="showPortalForm('serviceRequests')">
   My Service Requests
 </button>
+  <div class="portal-box" id="serviceRequestsBox">
+  <h3>Submit a Service Request</h3>
+
+  <form id="serviceRequestForm">
+
+    <label>Service Category</label>
+    <select id="requestCategory" required>
+      <option value="">Select Category</option>
+      <option value="Accounting Services">Accounting Services</option>
+      <option value="Tax Services">Tax Services</option>
+      <option value="Business Registration">Business Registration</option>
+      <option value="Business Consultancy">Business Consultancy</option>
+      <option value="Auditing Services">Auditing Services</option>
+      <option value="Other Services">Other Services</option>
+    </select>
+
+    <label>Service Required</label>
+    <input id="requestService" type="text" required
+      placeholder="Enter the service you need">
+
+    <label>Describe Your Requirements</label>
+    <textarea id="requestDescription" required
+      placeholder="Explain what you need..." rows="4"></textarea>
+
+    <label>Preferred Currency</label>
+    <select id="requestCurrency" required>
+      <option value="USD">USD</option>
+      <option value="ZWG">ZWG</option>
+    </select>
+
+    <button class="btn" type="submit">Submit Request</button>
+  </form>
+
+  <p class="portal-message" id="requestMessage"></p>
+
+  <button class="btn" type="button"
+    onclick="showPortalForm('dashboard')">
+    Back to Dashboard
+  </button>
+  </div>
   <h3>My Profile</h3>
   <p>View and update your personal information below.</p>
 
