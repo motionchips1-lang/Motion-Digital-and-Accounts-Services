@@ -570,7 +570,46 @@ function showPortalForm(formName) {
 
   selected.style.display = "block";
 }
+document.getElementById("serviceRequestForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
+  const message = document.getElementById("requestMessage");
+  message.textContent = "Submitting your request...";
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  const user = sessionData?.session?.user;
+
+  if (sessionError || !user) {
+    message.textContent = "Your session has expired. Please log in again.";
+    return;
+  }
+
+  const request = {
+    client_id: user.id,
+    service_category: document.getElementById("requestCategory").value,
+    service_name: document.getElementById("requestService").value.trim(),
+    description: document.getElementById("requestDescription").value.trim(),
+    preferred_currency: document.getElementById("requestCurrency").value
+  };
+
+  const { error } = await supabaseClient
+    .from("service_requests")
+    .insert([request]);
+
+  if (error) {
+    message.textContent = "Unable to submit request: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("serviceRequestForm").reset();
+
+  message.textContent =
+    "Your service request has been submitted successfully!";
+
+});
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
