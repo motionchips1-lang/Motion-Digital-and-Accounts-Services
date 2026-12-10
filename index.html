@@ -367,14 +367,48 @@ footer a{color:var(--gold)}
     <p class="portal-message" id="resetMessage"></p>
   </div>
 
-  <div class="portal-box" id="dashboardBox">
-    <h3>Welcome to Your Client Dashboard</h3>
-    <p id="clientWelcome"></p>
-    <p>Your MDA Client Number:</p>
-    <h2 id="clientNumber">Loading...</h2>
-    <p id="clientEmail"></p>
-    <button class="btn" type="button" onclick="logoutClient()">Log Out</button>
-  </div>
+<div class="portal-box" id="dashboardBox">
+  <h3>Welcome to Your Client Dashboard</h3>
+
+  <p id="clientWelcome"></p>
+
+  <p>Your MDA Client Number:</p>
+  <h2 id="clientNumber">Loading...</h2>
+  <p id="clientEmail"></p>
+
+  <hr>
+
+  <h3>My Profile</h3>
+  <p>View and update your personal information below.</p>
+
+  <form id="profileForm">
+    <label>Full Name</label>
+    <input id="profileName" type="text" required>
+
+    <label>Email Address</label>
+    <input id="profileEmail" type="email" readonly>
+
+    <label>Phone Number</label>
+    <input id="profilePhone" type="tel" required>
+
+    <label>WhatsApp Number</label>
+    <input id="profileWhatsapp" type="tel">
+
+    <label>Country</label>
+    <input id="profileCountry" type="text">
+
+    <label>Address</label>
+    <input id="profileAddress" type="text">
+
+    <button class="btn" type="submit">Save Profile Changes</button>
+  </form>
+
+  <p class="portal-message" id="profileMessage"></p>
+
+  <button class="btn" type="button" onclick="logoutClient()">
+    Log Out
+  </button>
+</div>
 </section>
 
 <section class="contact" id="contact">
@@ -431,6 +465,47 @@ console.log("MDA Supabase connection initialized.");
 </script>
   <script>
 const MDA_SITE_URL = "https://motionchips1-lang.github.io/Motion-Digital-and-Accounts-Services/";
+
+
+document.getElementById("profileForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("profileMessage");
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    message.textContent = "Please log in again to update your profile.";
+    return;
+  }
+
+  const updates = {
+    full_name: document.getElementById("profileName").value.trim(),
+    phone: document.getElementById("profilePhone").value.trim(),
+    whatsapp: document.getElementById("profileWhatsapp").value.trim(),
+    country: document.getElementById("profileCountry").value.trim(),
+    address: document.getElementById("profileAddress").value.trim()
+  };
+
+  message.textContent = "Saving your profile...";
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update(updates)
+    .eq("id", user.id);
+
+  if (error) {
+    message.textContent = "Unable to save your profile: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("clientWelcome").textContent =
+    "Welcome, " + updates.full_name;
+
+  message.textContent = "Your profile has been updated successfully!";
+});
 
 function showPortalForm(formName) {
   ["registerBox", "loginBox", "resetBox", "dashboardBox"].forEach(id => {
@@ -532,18 +607,20 @@ document.getElementById("resetForm").addEventListener("submit", async function(e
   message.textContent = "If the account exists, a password reset email will be sent. Please check your inbox.";
 });
 
+
 async function loadClientDashboard(user) {
   const message = document.getElementById("loginMessage");
   message.textContent = "Loading your client account...";
 
   const { data: profile, error } = await supabaseClient
     .from("profiles")
-    .select("client_number, full_name, email")
+    .select("client_number, full_name, email, phone, whatsapp, country, address")
     .eq("id", user.id)
     .single();
 
   if (error) {
-    message.textContent = "Your account was authenticated, but your client profile could not be loaded. Please contact MDA.";
+    message.textContent =
+      "Your account was authenticated, but your client profile could not be loaded. Please contact MDA.";
     console.error(error);
     return;
   }
@@ -556,6 +633,24 @@ async function loadClientDashboard(user) {
 
   document.getElementById("clientEmail").textContent =
     profile.email || user.email;
+
+  document.getElementById("profileName").value =
+    profile.full_name || "";
+
+  document.getElementById("profileEmail").value =
+    profile.email || user.email || "";
+
+  document.getElementById("profilePhone").value =
+    profile.phone || "";
+
+  document.getElementById("profileWhatsapp").value =
+    profile.whatsapp || "";
+
+  document.getElementById("profileCountry").value =
+    profile.country || "";
+
+  document.getElementById("profileAddress").value =
+    profile.address || "";
 
   message.textContent = "";
   showPortalForm("dashboard");
