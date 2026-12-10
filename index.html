@@ -937,12 +937,13 @@ const MDA_SITE_URL =
 function showPortalForm(formName) {
 
   const boxes = [
-    "registerBox",
-    "loginBox",
-    "resetBox",
-    "dashboardBox",
-    "serviceRequestsBox"
-  ];
+  "registerBox",
+  "loginBox",
+  "resetBox",
+  "dashboardBox",
+  "serviceRequestsBox",
+  "adminDashboardBox"
+];
 
   boxes.forEach(function(id) {
     const box = document.getElementById(id);
@@ -953,12 +954,13 @@ function showPortalForm(formName) {
   });
 
   const sectionMap = {
-    register: "registerBox",
-    login: "loginBox",
-    reset: "resetBox",
-    dashboard: "dashboardBox",
-    serviceRequests: "serviceRequestsBox"
-  };
+  register: "registerBox",
+  login: "loginBox",
+  reset: "resetBox",
+  dashboard: "dashboardBox",
+  serviceRequests: "serviceRequestsBox",
+  adminDashboard: "adminDashboardBox"
+};
 
   const selected = document.getElementById(
     sectionMap[formName] || "dashboardBox"
@@ -971,7 +973,9 @@ if (selected) {
 if (formName === "serviceRequests") {
   loadMyServiceRequests();
   }
-
+if (formName === "adminDashboard") {
+  loadAdminDashboard();
+    }
 }
 
 // PROFILE UPDATE
@@ -1137,6 +1141,43 @@ document.getElementById("resetForm").addEventListener("submit", async function(e
 
 });
 
+<!-- MDA ADMIN DASHBOARD -->
+<div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
+  <h2 style="color:#092957;">MDA Administration Dashboard</h2>
+  <p id="adminWelcome"></p>
+
+  <div class="service-grid">
+    <div class="service-card">
+      <h3>Total Clients</h3>
+      <h2 id="adminTotalClients">0</h2>
+    </div>
+    <div class="service-card">
+      <h3>Total Requests</h3>
+      <h2 id="adminTotalRequests">0</h2>
+    </div>
+    <div class="service-card">
+      <h3>Pending Requests</h3>
+      <h2 id="adminPendingRequests">0</h2>
+    </div>
+  </div>
+
+  <hr>
+  <h3>Registered Clients</h3>
+  <button class="btn btn-blue" type="button"
+    onclick="loadAdminDashboard()">Refresh Dashboard</button>
+  <div id="adminClientsList"></div>
+
+  <hr>
+  <h3>Service Request Management</h3>
+  <div id="adminRequestsList"></div>
+
+  <p id="adminMessage" class="portal-message"></p>
+
+  <button class="btn" type="button" onclick="logoutClient()">
+    Administrator Log Out
+  </button>
+</div>
+
 // SERVICE REQUEST SUBMISSION
 
 document.getElementById("serviceRequestForm").addEventListener("submit", async function(e) {
@@ -1275,6 +1316,194 @@ async function loadMyServiceRequests() {
     list.appendChild(card);
   });
   }
+  
+// MDA ADMINISTRATOR DASHBOARD
+
+async function checkMdaAdmin() {
+  const { data, error } =
+    await supabaseClient.rpc("is_mda_admin");
+
+  if (error) {
+    console.error("Administrator verification failed:", error);
+    return false;
+  }
+
+  return data === true;
+}
+
+async function loadAdminDashboard() {
+  const message = document.getElementById("adminMessage");
+  message.textContent = "Loading administration dashboard...";
+
+  const isAdmin = await checkMdaAdmin();
+
+  if (!isAdmin) {
+    message.textContent = "Administrator access denied.";
+    return;
+  }
+
+  const { data: clients, error: clientsError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id, client_number, full_name, email, phone")
+      .order("created_at", { ascending: false });
+
+  if (clientsError) {
+    message.textContent = "Unable to load clients: " + clientsError.message;
+    return;
+  }
+
+  const { data: requests, error: requestsError } =
+    await supabaseClient
+      .from("service_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+  if (requestsError) {
+    message.textContent = "Unable to load requests: " + requestsError.message;
+    return;
+  }
+
+  document.getElementById("adminTotalClients").textContent =
+    clients.length;
+
+  document.getElementById("adminTotalRequests").textContent =
+    requests.length;
+
+  document.getElementById("adminPendingRequests").textContent =
+    requests.filter(r =>
+      ["Submitted", "Under Review", "Awaiting Payment"].includes(r.status)
+    ).length;
+
+  document.getElementById("adminWelcome").textContent =
+    "Welcome, MDA Administrator.";
+
+  const clientsList = document.getElementById("adminClientsList");
+  clientsList.textContent = "";
+
+  clients.forEach(client => {
+    const card = document.createElement("div");
+    card.className = "service-card";
+
+    const name = document.createElement("p");
+    name.textContent = "Name: " + client.full_name;
+
+    const number = document.createElement("p");
+    number.textContent = "Client Number: " + client.client_number;
+
+    const email = document.createElement("p");
+    email.textContent = "Email: " + client.email;
+
+    const phone = document.createElement("p");
+    phone.textContent = "Phone: " + (client.phone || "Not provided");
+
+    card.append(name, number, email, phone);
+    clientsList.appendChild(card);
+  });
+
+  const requestsList = document.getElementById("adminRequestsList");
+  requestsList.textContent = "";
+
+  const statuses = [
+    "Submitted",
+    "Under Review",
+    "Quotation Issued",
+    "Awaiting Payment",
+    "Payment Verified",
+    "In Progress",
+    "Completed",
+    "Delivered",
+    "Cancelled"
+  ];
+
+  requests.forEach(request => {
+    const client = clients.find(c => c.id === request.client_id);
+
+    const card = document.createElement("div");
+    card.className = "service-card";
+    card.style.margin = "12px 0";
+
+    const reference = document.createElement("p");
+    reference.textContent = "Reference: " + request.id;
+
+    const clientName = document.createElement("p");
+    clientName.textContent =
+      "Client: " + (client?.full_name || "Unknown client");
+
+    const service = document.createElement("p");
+    service.textContent = "Service: " + request.service_name;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + request.service_category;
+
+    const description = document.createElement("p");
+    description.textContent = "Description: " + request.description;
+
+    const currency = document.createElement("p");
+    currency.textContent =
+      "Preferred Currency: " + request.preferred_currency;
+
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = "Update Request Status";
+
+    const select = document.createElement("select");
+
+    statuses.forEach(status => {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      select.appendChild(option);
+    });
+
+    select.value = request.status || "Submitted";
+
+    const saveButton = document.createElement("button");
+    saveButton.className = "btn btn-blue";
+    saveButton.type = "button";
+    saveButton.textContent = "Save Status";
+
+    saveButton.addEventListener("click", async function() {
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+
+      const { error } = await supabaseClient
+        .from("service_requests")
+        .update({ status: select.value })
+        .eq("id", request.id);
+
+      if (error) {
+        message.textContent =
+          "Unable to update status: " + error.message;
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Status";
+        return;
+      }
+
+      message.textContent =
+        "Request status updated successfully.";
+
+      saveButton.disabled = false;
+      saveButton.textContent = "Save Status";
+    });
+
+    card.append(
+      reference,
+      clientName,
+      service,
+      category,
+      description,
+      currency,
+      statusLabel,
+      select,
+      saveButton
+    );
+
+    requestsList.appendChild(card);
+  });
+
+  message.textContent = "Dashboard loaded successfully.";
+}
+
 // LOAD CLIENT DASHBOARD
 
 async function loadClientDashboard(user) {
@@ -1328,7 +1557,14 @@ async function loadClientDashboard(user) {
 
   message.textContent = "";
 
+  const isAdmin = await checkMdaAdmin();
+
+if (isAdmin) {
+  showPortalForm("adminDashboard");
+  await loadAdminDashboard();
+} else {
   showPortalForm("dashboard");
+  }
 
 }
 
