@@ -945,14 +945,13 @@ const MDA_SITE_URL =
 // SHOW AND HIDE PORTAL SECTIONS
 
 function showPortalForm(formName) {
-
+function showPortalForm(formName) {
   const boxes = [
     "registerBox",
     "loginBox",
     "resetBox",
     "dashboardBox",
-    "serviceRequestsBox",
-    "adminDashboardBox"
+    "serviceRequestsBox"
   ];
 
   boxes.forEach(function(id) {
@@ -967,24 +966,26 @@ function showPortalForm(formName) {
     login: "loginBox",
     reset: "resetBox",
     dashboard: "dashboardBox",
-    serviceRequests: "serviceRequestsBox",
-    adminDashboard: "adminDashboardBox"
+    serviceRequests: "serviceRequestsBox"
   };
 
-  const selected = document.getElementById(sectionMap[formName]);
+  const selectedId = sectionMap[formName];
+  const selected = selectedId
+    ? document.getElementById(selectedId)
+    : null;
 
   if (selected) {
     selected.style.display = "block";
+  } else {
+    console.error("Portal section not found:", formName);
   }
 
   if (formName === "serviceRequests") {
     loadMyServiceRequests();
   }
-
-  if (formName === "adminDashboard") {
-    loadAdminDashboard();
-  }
 }
+
+window.showPortalForm = showPortalForm;
 
 // PROFILE UPDATE
 
