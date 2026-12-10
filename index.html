@@ -53,6 +53,41 @@ section{padding:55px 6%}
 .step{background:var(--light);padding:20px;border-radius:10px}
 .step strong{display:block;color:var(--blue);font-size:20px}
 .portal{background:var(--navy);color:white;text-align:center}
+  /* MDA CLIENT PORTAL */
+.portal-actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:22px;
+}
+.portal-box {
+  display:none;
+  max-width:520px;
+  margin:25px auto;
+  padding:25px;
+  background:white;
+  color:#17243a;
+  border-radius:12px;
+  text-align:left;
+}
+.portal-box input {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  font-size:15px;
+}
+.portal-box button {
+  cursor:pointer;
+}
+.portal-message {
+  margin-top:12px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
 .portal h2{color:white}
 .portal p{max-width:700px;margin:12px auto}
 .contact{background:var(--light);text-align:center}
@@ -287,10 +322,59 @@ footer a{color:var(--gold)}
 </section>
 
 <section class="portal" id="portal">
-  <h2 class="section-title">Client Portal</h2>
-  <p>We are developing a dedicated client portal to make it easier to submit service requests, upload documents, receive quotations, track orders and access completed work.</p>
-  <p><strong>Client Portal: Coming Soon</strong></p>
-  <a class="btn" href="mailto:motionchips1@gmail.com?subject=Client%20Portal%20Enquiry">Contact Us for Assistance</a>
+  <h2 class="section-title">MDA Client Portal</h2>
+  <p>Welcome to Motion Digital & Accounts Services.</p>
+  <p>Create an account or log in to access your personal client dashboard.</p>
+
+  <div class="portal-actions">
+    <button class="btn" type="button" onclick="showPortalForm('register')">Create Account</button>
+    <button class="btn" type="button" onclick="showPortalForm('login')">Client Login</button>
+  </div>
+
+  <div class="portal-box" id="registerBox">
+    <h3>Create Your Client Account</h3>
+    <form id="registerForm">
+      <input id="regName" type="text" placeholder="Full Name" required>
+      <input id="regEmail" type="email" placeholder="Email Address" required>
+      <input id="regPhone" type="tel" placeholder="Phone Number" required>
+      <input id="regWhatsapp" type="tel" placeholder="WhatsApp Number">
+      <input id="regCountry" type="text" placeholder="Country" value="Zimbabwe" required>
+      <input id="regAddress" type="text" placeholder="Address">
+      <input id="regPassword" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
+      <input id="regConfirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
+      <button class="btn" type="submit">Register</button>
+    </form>
+    <p class="portal-message" id="registerMessage"></p>
+  </div>
+
+  <div class="portal-box" id="loginBox">
+    <h3>Client Login</h3>
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="Email Address" required>
+      <input id="loginPassword" type="password" placeholder="Password" required>
+      <button class="btn" type="submit">Log In</button>
+    </form>
+    <p class="portal-message" id="loginMessage"></p>
+    <p><a href="#" onclick="showPortalForm('reset'); return false;">Forgot Password?</a></p>
+  </div>
+
+  <div class="portal-box" id="resetBox">
+    <h3>Reset Your Password</h3>
+    <form id="resetForm">
+      <input id="resetEmail" type="email" placeholder="Registered Email Address" required>
+      <button class="btn" type="submit">Send Reset Link</button>
+    </form>
+    <p class="portal-message" id="resetMessage"></p>
+  </div>
+
+  <div class="portal-box" id="dashboardBox">
+    <h3>Welcome to Your Client Dashboard</h3>
+    <p id="clientWelcome"></p>
+    <p>Your MDA Client Number:</p>
+    <h2 id="clientNumber">Loading...</h2>
+    <p id="clientEmail"></p>
+    <button class="btn" type="button" onclick="logoutClient()">Log Out</button>
+  </div>
 </section>
 
 <section class="contact" id="contact">
@@ -345,5 +429,160 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("MDA Supabase connection initialized.");
 </script>
+  <script>
+const MDA_SITE_URL = "https://motionchips1-lang.github.io/Motion-Digital-and-Accounts-Services/";
+
+function showPortalForm(formName) {
+  ["registerBox", "loginBox", "resetBox", "dashboardBox"].forEach(id => {
+    document.getElementById(id).style.display = "none";
+  });
+
+  const selected = document.getElementById(
+    formName === "register" ? "registerBox" :
+    formName === "login" ? "loginBox" :
+    formName === "reset" ? "resetBox" : "dashboardBox"
+  );
+
+  selected.style.display = "block";
+}
+
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("registerMessage");
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const whatsapp = document.getElementById("regWhatsapp").value.trim();
+  const country = document.getElementById("regCountry").value.trim();
+  const address = document.getElementById("regAddress").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+  if (password !== confirmPassword) {
+    message.textContent = "Your passwords do not match.";
+    return;
+  }
+
+  message.textContent = "Creating your account...";
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: MDA_SITE_URL,
+      data: {
+        full_name: name,
+        phone,
+        whatsapp,
+        country,
+        address
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Registration submitted! Please check your email and click the verification link to activate your account.";
+  this.reset();
+});
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("loginMessage");
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  message.textContent = "Signing in...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  await loadClientDashboard(data.user);
+});
+
+document.getElementById("resetForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("resetMessage");
+  const email = document.getElementById("resetEmail").value.trim();
+
+  message.textContent = "Sending password reset email...";
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: MDA_SITE_URL
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "If the account exists, a password reset email will be sent. Please check your inbox.";
+});
+
+async function loadClientDashboard(user) {
+  const message = document.getElementById("loginMessage");
+  message.textContent = "Loading your client account...";
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("client_number, full_name, email")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    message.textContent = "Your account was authenticated, but your client profile could not be loaded. Please contact MDA.";
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("clientWelcome").textContent =
+    "Welcome, " + (profile.full_name || "MDA Client");
+
+  document.getElementById("clientNumber").textContent =
+    profile.client_number || "Pending";
+
+  document.getElementById("clientEmail").textContent =
+    profile.email || user.email;
+
+  message.textContent = "";
+  showPortalForm("dashboard");
+}
+
+async function logoutClient() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("loginForm").reset();
+  showPortalForm("login");
+  document.getElementById("loginMessage").textContent = "You have logged out successfully.";
+}
+
+async function checkExistingClientSession() {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    await loadClientDashboard(data.session.user);
+  }
+}
+
+checkExistingClientSession();
+    </script>
 </body>
 </html>
