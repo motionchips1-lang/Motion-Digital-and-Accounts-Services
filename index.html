@@ -550,14 +550,22 @@ document.getElementById("profileForm").addEventListener("submit", async function
 });
 
 function showPortalForm(formName) {
-  ["registerBox", "loginBox", "resetBox", "dashboardBox"].forEach(id => {
+  [
+    "registerBox",
+    "loginBox",
+    "resetBox",
+    "dashboardBox",
+    "serviceRequestsBox"
+  ].forEach(id => {
     document.getElementById(id).style.display = "none";
   });
 
   const selected = document.getElementById(
     formName === "register" ? "registerBox" :
     formName === "login" ? "loginBox" :
-    formName === "reset" ? "resetBox" : "dashboardBox"
+    formName === "reset" ? "resetBox" :
+    formName === "serviceRequests" ? "serviceRequestsBox" :
+    "dashboardBox"
   );
 
   selected.style.display = "block";
