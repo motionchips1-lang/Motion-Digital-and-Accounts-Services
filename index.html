@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Motion Digital & Accounts Services provides accounting, finance, business support, CV writing, digital and document services.">
+  <meta name="theme-color" content="#092957">
+  <title>Motion Digital & Accounts Services | Your Business. Our Priority.</title>
+
+  <style>
+    :root {
+      --navy: #092957;
+      --blue: #0755d8;
+      --gold: #f5bd28;
+      --white: #ffffff;
+      --light: #f3f7fc;
+      --text: #26364b;
+      --muted: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      background: var(--white);
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, 90%);
+      margin: auto;
+    }
+
+    header {
+      background: var(--navy);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 3px 15px #0002;
+    }
+
+    .navbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      color: white;
+      font-weight: 800;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #dce8fa;
+      margin-top: 5px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav a {
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .menu-btn {
+      display: none;
+      color: white;
+      background: none;
+      border: 0;
+      font-size: 27px;
+      cursor: pointer;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #092957, #0755d8);
+      color: white;
+      padding: 105px 0;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 61px);
+      line-height: 1.12;
+      margin: 18px 0;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: #e3edff;
+      max-width: 650px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 23px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-outline {
+      border: 1px solid white;
+      color: white;
+    }
+
+    .section {
+      padding: 75px 0;
+    }
+
+    .section-light {
+      background: var(--light);
+    }
+
+    .section-heading {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 40px;
+    }
+
+    .section-heading h2 {
+      color: var(--navy);
+      font-size: clamp(27px, 4vw, 38px);
+      margin: 8px 0;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 27px;
+      border-radius: 10px;
+      border: 1px solid #e6edf5;
+      box-shadow: 0 5px 20px #0929570b;
+    }
+
+    .card .symbol {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      color: var(--navy);
+      margin-bottom: 9px;
+      font-size: 19px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 45px;
+      align-items: center;
+    }
+
+    .about-grid h2 {
+      color: var(--navy);
+      font-size: 34px;
+      line-height: 1.2;
+      margin: 10px 0 18px;
+    }
+
+    .about-panel {
+      background: var(--navy);
+      color: white;
+      padding: 35px;
+      border-radius: 12px;
+    }
+
+    .about-panel h3 {
+      color: var(--gold);
+      margin-bottom: 15px;
+    }
+
+    .about-panel li {
+      margin: 12px 0;
+      list-style-position: inside;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .step {
+      padding: 22px;
+      background: white;
+      border-radius: 9px;
+      border-top: 4px solid var(--gold);
+    }
+
+    .step strong {
+      color: var(--blue);
+      font-size: 26px;
+    }
+
+    .step h3 {
+      color: var(--navy);
+      font-size: 17px;
+      margin: 8px 0;
+    }
+
+    .pricing-note {
+      background: white;
+      padding: 35px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 800px;
+      margin: auto;
+      border: 1px solid #e6edf5;
+    }
+
+    .pricing-note h3 {
+      color: var(--navy);
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .contact-section {
+      background: var(--navy);
+      color: white;
+    }
+
+    .contact-section h2 {
+      color: white;
+    }
+
+    .contact-section .section-heading p {
+      color: #d6e2f5;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .contact-item {
+      background: #ffffff12;
+      border: 1px solid #ffffff25;
+      padding: 23px;
+      border-radius: 9px;
+      text-align: center;
+    }
+
+    .contact-item h3 {
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .contact-item a {
+      color: white;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-item a:hover {
+      color: var(--gold);
+    }
+
+    .payment-policy {
+      background: #fff8e6;
+      border-left: 4px solid var(--gold);
+      padding: 20px;
+      border-radius: 6px;
+      margin-top: 30px;
+      color: var(--text);
+    }
+
+    footer {
+      background: #061b38;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 25px 0;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--gold);
+    }
+
+    .whatsapp-float {
+      position: fixed;
+      bottom: 22px;
+      right: 20px;
+      background: #20bd5a;
+      color: white;
+      padding: 13px 18px;
+      border-radius: 40px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px #0003;
+      z-index: 999;
+    }
+
+    @media (max-width: 850px) {
+      .menu-btn {
+        display: block;
+      }
+
+      nav {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        background: var(--navy);
+        padding: 20px 5%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 17px;
+      }
+
+      nav.open {
+        display: flex;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 75px 0;
+      }
+
+      .cards,
+      .steps,
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 55px 0;
+      }
+
+      .about-grid {
+        gap: 25px;
+      }
+
+      .brand {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="container navbar">
+    <a class="brand" href="#home">
+      MDA<span>.</span>
+      <small>MOTION DIGITAL & ACCOUNTS SERVICES</small>
+    </a>
+
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Open navigation">☰</button>
+
+    <nav id="navigation">
+      <a href="#home" onclick="closeMenu()">Home</a>
+      <a href="#about" onclick="closeMenu()">About Us</a>
+      <a href="#services" onclick="closeMenu()">Services</a>
+      <a href="#how-it-works" onclick="closeMenu()">How It Works</a>
+      <a href="#pricing" onclick="closeMenu()">Pricing</a>
+      <a href="#contact" onclick="closeMenu()">Contact</a>
+      <a href="#client-portal" onclick="closeMenu()">Client Portal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-content">
+      <div class="eyebrow">Professional Business Support Solutions</div>
+      <h1>Your Business.<br>Our Priority.</h1>
+      <p>
+        Empowering individuals, entrepreneurs and organisations through
+        reliable accounting, financial, business, digital and professional
+        support services.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="https://wa.me/263788915666?text=Hello%20MDA%2C%20I%20would%20like%20to%20make%20an%20enquiry.">
+          Send Enquiry via WhatsApp
+        </a>
+        <a class="btn btn-outline" href="#services">Explore Our Services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div>
+      <div class="eyebrow">Who We Are</div>
+      <h2>Practical solutions for your business and professional needs.</h2>
+      <p>
+        Motion Digital & Accounts Services (MDA) is a business support
+        service provider focused on helping individuals, entrepreneurs
+        and organisations access practical professional solutions.
+      </p>
+      <br>
+      <p>
+        From accounting and financial support to business documentation,
+        career assistance and digital services, we aim to make professional
+        support accessible, convenient and dependable.
+      </p>
+    </div>
+
+    <div class="about-panel">
+      <h3>Why Choose MDA?</h3>
+      <ul>
+        <li>Convenient communication and service enquiries</li>
+        <li>Professional and client-focused support</li>
+        <li>Solutions across multiple service categories</li>
+        <li>Clear quotations before work begins</li>
+        <li>Progress updates throughout your assignment</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light" id="services">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">What We Do</div>
+      <h2>Our Services</h2>
+      <p>Explore our range of professional and business support solutions.</p>
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="symbol">📊</div>
+        <h3>Accounting & Finance</h3>
+        <p>Bookkeeping, bank reconciliations, financial reporting and accounting support.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">💼</div>
+        <h3>Business Support</h3>
+        <p>Business plans, company profiles, proposals and business documentation.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">📄</div>
+        <h3>CV & Career Services</h3>
+        <p>Professional CV writing, cover letters and job application assistance.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">💻</div>
+        <h3>Digital Services</h3>
+        <p>Website design, digital solutions and online business support.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">📚</div>
+        <h3>Research & Academic Support</h3>
+        <p>Research assistance, data entry, data presentation and report preparation.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">🧾</div>
+        <h3>Document Services</h3>
+        <p>Typing, editing, formatting and professional document preparation.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">👥</div>
+        <h3>Payroll, HR & Administration</h3>
+        <p>Payroll support, administrative documentation and related business assistance.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">🤝</div>
+        <h3>Business Consultancy</h3>
+        <p>Practical business and financial guidance to support better decisions.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">📁</div>
+        <h3>Custom Projects</h3>
+        <p>Have a special assignment? Contact us to discuss your requirements.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Simple Process</div>
+      <h2>How It Works</h2>
+      <p>Getting professional assistance from MDA is straightforward.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <strong>01</strong>
+        <h3>Make an Enquiry</h3>
+        <p>Tell us what service you need and provide the relevant details.</p>
+      </div>
+
+      <div class="step">
+        <strong>02</strong>
+        <h3>Receive a Quotation</h3>
+        <p>We review your requirements and provide a quotation.</p>
+      </div>
+
+      <div class="step">
+        <strong>03</strong>
+        <h3>Confirm Your Order</h3>
+        <p>Approve the quotation and pay the required deposit.</p>
+      </div>
+
+      <div class="step">
+        <strong>04</strong>
+        <h3>Receive Your Work</h3>
+        <p>We complete your assignment and arrange delivery after payment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light" id="pricing">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Transparent Pricing</div>
+      <h2>Our Pricing</h2>
+      <p>Every project is different. We provide quotations based on the work required.</p>
+    </div>
+
+    <div class="pricing-note">
+      <h3>Request a Personalised Quotation</h3>
+      <p>
+        Our service fees depend on the type of service, complexity,
+        workload and delivery requirements. Contact us for a quotation
+        in USD or ZWG where applicable.
+      </p>
+      <br>
+      <a class="btn btn-gold" href="https://wa.me/263788915666?text=Hello%20MDA%2C%20please%20send%20me%20a%20quotation.">
+        Request a Quotation
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="client-portal">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Client Services</div>
+      <h2>Your Future MDA Client Portal</h2>
+      <p>
+        We are developing an online client platform to make service
+        requests, quotations, payments and document delivery easier.
+      </p>
+    </div>
+
+    <div class="pricing-note">
+      <h3>Client Portal Coming Soon</h3>
+      <p>
+        The upcoming portal will allow registered clients to manage
+        service requests, view quotations and invoices, track progress,
+        submit documents and access completed work.
+      </p>
+      <br>
+      <a class="btn btn-gold" href="mailto:motionchips1@gmail.com?subject=Client%20Portal%20Enquiry">
+        Enquire About Client Registration
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section contact-section" id="contact">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Get In Touch</div>
+      <h2>Let's Work Together</h2>
+      <p>Have a project or need professional assistance? Contact MDA today.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-item">
+        <h3>WhatsApp</h3>
+        <a href="https://wa.me/263788915666">+263 788 915 666</a>
+      </div>
+
+      <div class="contact-item">
+        <h3>Telephone</h3>
+        <a href="tel:+263789978466">+263 789 978 466</a>
+      </div>
+
+      <div class="contact-item">
+        <h3>Email</h3>
+        <a href="mailto:motionchips1@gmail.com">motionchips1@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="payment-policy">
+      <strong>Our payment policy:</strong>
+      A 50% deposit is required before work begins, with the remaining
+      balance payable upon completion. Final deliverables are released
+      after full payment has been received and verified. Approved
+      exceptional arrangements may be considered by MDA.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p><strong>Motion Digital & Accounts Services</strong></p>
+    <p>Your Business. Our Priority.</p>
+    <p>© <span id="year"></span> MDA. All rights reserved.</p>
+    <p>
+      <a href="mailto:privacy30@atomicmail.io">Privacy Enquiries</a>
+    </p>
+  </div>
+</footer>
+
+<a class="whatsapp-float"
+   href="https://wa.me/263788915666?text=Hello%20MDA"
+   aria-label="Chat with MDA on WhatsApp">
+  WhatsApp
+</a>
+
+<script>
+  function toggleMenu() {
+    document.getElementById("navigation").classList.toggle("open");
+  }
+
+  function closeMenu() {
+    document.getElementById("navigation").classList.remove("open");
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
