@@ -722,7 +722,20 @@ footer a {
   </div>
 
   <!-- SERVICE REQUESTS -->
+<hr>
+<h3>My Request History</h3>
+<p>Track the progress of your submitted service requests.</p>
 
+<button class="btn btn-blue" type="button"
+  onclick="loadMyServiceRequests()">
+  Refresh My Requests
+</button>
+
+<div id="myRequestsList">
+  <p>Your submitted requests will appear here.</p>
+</div>
+
+<p class="portal-message" id="historyMessage"></p>
   <div class="portal-box" id="serviceRequestsBox">
 
     <h3>Submit a Service Request</h3>
@@ -914,8 +927,12 @@ function showPortalForm(formName) {
     sectionMap[formName] || "dashboardBox"
   );
 
-  if (selected) {
-    selected.style.display = "block";
+if (selected) {
+  selected.style.display = "block";
+}
+
+if (formName === "serviceRequests") {
+  loadMyServiceRequests();
   }
 
 }
@@ -1143,9 +1160,84 @@ document.getElementById("serviceRequestForm").addEventListener("submit", async f
 
   message.textContent =
     "Your service request has been submitted successfully!";
-
+await loadMyServiceRequests();
 });
+// LOAD THE LOGGED-IN CLIENT'S SERVICE REQUESTS
 
+async function loadMyServiceRequests() {
+  const list = document.getElementById("myRequestsList");
+  const message = document.getElementById("historyMessage");
+
+  list.textContent = "Loading your requests...";
+  message.textContent = "";
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  const user = sessionData?.session?.user;
+
+  if (sessionError || !user) {
+    list.textContent = "";
+    message.textContent = "Please log in again.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("service_requests")
+    .select("id, service_category, service_name, preferred_currency, status, created_at")
+    .eq("client_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "";
+    message.textContent =
+      "Unable to load your requests: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  list.textContent = "";
+
+  if (!data || data.length === 0) {
+    list.textContent = "You have not submitted any service requests yet.";
+    return;
+  }
+
+  data.forEach(function(request) {
+    const card = document.createElement("div");
+    card.style.border = "1px solid #d5deea";
+    card.style.borderRadius = "8px";
+    card.style.padding = "14px";
+    card.style.margin = "12px 0";
+    card.style.background = "#f7f9fc";
+
+    const reference = document.createElement("p");
+    reference.textContent = "Reference: " + request.id;
+
+    const service = document.createElement("p");
+    service.textContent = "Service: " + request.service_name;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + request.service_category;
+
+    const currency = document.createElement("p");
+    currency.textContent = "Currency: " + request.preferred_currency;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (request.status || "Submitted");
+    status.style.fontWeight = "bold";
+    status.style.color = "#0755D8";
+
+    const date = document.createElement("p");
+    date.textContent = "Submitted: " +
+      (request.created_at
+        ? new Date(request.created_at).toLocaleString()
+        : "Date unavailable");
+
+    card.append(reference, service, category, currency, status, date);
+    list.appendChild(card);
+  });
+  }
 // LOAD CLIENT DASHBOARD
 
 async function loadClientDashboard(user) {
