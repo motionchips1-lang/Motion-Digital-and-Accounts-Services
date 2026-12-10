@@ -380,11 +380,58 @@ footer a{color:var(--gold)}
 <button class="btn" type="button" onclick="showPortalForm('serviceRequests')">
   My Service Requests
 </button>
-  <div class="portal-box" id="serviceRequestsBox">
+<div class="portal-box" id="dashboardBox">
+  <h3>Welcome to Your Client Dashboard</h3>
+
+  <p id="clientWelcome"></p>
+
+  <p>Your MDA Client Number:</p>
+  <h2 id="clientNumber">Loading...</h2>
+  <p id="clientEmail"></p>
+
+  <hr>
+
+  <button class="btn" type="button"
+    onclick="showPortalForm('serviceRequests')">
+    My Service Requests
+  </button>
+
+  <h3>My Profile</h3>
+  <p>View and update your personal information below.</p>
+
+  <form id="profileForm">
+    <label>Full Name</label>
+    <input id="profileName" type="text" required>
+
+    <label>Email Address</label>
+    <input id="profileEmail" type="email" readonly>
+
+    <label>Phone Number</label>
+    <input id="profilePhone" type="tel" required>
+
+    <label>WhatsApp Number</label>
+    <input id="profileWhatsapp" type="tel">
+
+    <label>Country</label>
+    <input id="profileCountry" type="text">
+
+    <label>Address</label>
+    <input id="profileAddress" type="text">
+
+    <button class="btn" type="submit">Save Profile Changes</button>
+  </form>
+
+  <p class="portal-message" id="profileMessage"></p>
+
+  <button class="btn" type="button" onclick="logoutClient()">
+    Log Out
+  </button>
+</div>
+
+<div class="portal-box" id="serviceRequestsBox">
   <h3>Submit a Service Request</h3>
 
   <form id="serviceRequestForm">
-
     <label>Service Category</label>
     <select id="requestCategory" required>
       <option value="">Select Category</option>
@@ -418,37 +465,6 @@ footer a{color:var(--gold)}
   <button class="btn" type="button"
     onclick="showPortalForm('dashboard')">
     Back to Dashboard
-  </button>
-  </div>
-  <h3>My Profile</h3>
-  <p>View and update your personal information below.</p>
-
-  <form id="profileForm">
-    <label>Full Name</label>
-    <input id="profileName" type="text" required>
-
-    <label>Email Address</label>
-    <input id="profileEmail" type="email" readonly>
-
-    <label>Phone Number</label>
-    <input id="profilePhone" type="tel" required>
-
-    <label>WhatsApp Number</label>
-    <input id="profileWhatsapp" type="tel">
-
-    <label>Country</label>
-    <input id="profileCountry" type="text">
-
-    <label>Address</label>
-    <input id="profileAddress" type="text">
-
-    <button class="btn" type="submit">Save Profile Changes</button>
-  </form>
-
-  <p class="portal-message" id="profileMessage"></p>
-
-  <button class="btn" type="button" onclick="logoutClient()">
-    Log Out
   </button>
 </div>
 </section>
