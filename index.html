@@ -60,8 +60,24 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <div class="portal-box" id="resetBox"><h3>Reset Your Password</h3><form id="resetForm"><label for="resetEmail">Registered Email Address</label><input id="resetEmail" type="email" autocomplete="email" required><button class="btn" type="submit">Send Reset Link</button></form><p class="portal-message" id="resetMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Back to Login</button></div>
 <div class="portal-box" id="dashboardBox"><h3>Welcome to Your Client Dashboard</h3><p id="clientWelcome"></p><p>Your MDA Client Number:</p><h2 id="clientNumber">Loading...</h2><p id="clientEmail"></p><hr><h3>My Profile</h3><p>View and update your personal information below.</p>
 <form id="profileForm"><label for="profileName">Full Name</label><input id="profileName" type="text" required><label for="profileEmail">Email Address</label><input id="profileEmail" type="email" readonly><label for="profilePhone">Phone Number</label><input id="profilePhone" type="tel" required><label for="profileWhatsapp">WhatsApp Number</label><input id="profileWhatsapp" type="tel"><label for="profileCountry">Country</label><input id="profileCountry" type="text"><label for="profileAddress">Address</label><input id="profileAddress" type="text"><button class="btn" type="submit">Save Profile Changes</button></form><p class="portal-message" id="profileMessage" aria-live="polite"></p>
-<hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Log Out</button></div>
-<div class="portal-box" id="adminDashboardBox"><h2 style="color:#092957">MDA Administration Dashboard</h2><p id="adminWelcome"></p><div class="service-grid"><div class="service-card"><h3>Total Clients</h3><h2 id="adminTotalClients">0</h2></div><div class="service-card"><h3>Total Requests</h3><h2 id="adminTotalRequests">0</h2></div><div class="service-card"><h3>Pending Requests</h3><h2 id="adminPendingRequests">0</h2></div></div><hr><h3>Registered Clients</h3><button class="btn btn-blue" type="button" onclick="loadAdminDashboard()">Refresh Dashboard</button><div id="adminClientsList"></div><hr><h3>Service Request Management</h3><div id="adminRequestsList"></div><p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
+<hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p>
+<hr><h3>My Documents</h3><p>Upload your source documents for an existing service request. Original uploads are available to you. Work in progress remains private, and completed deliverables become downloadable after the related invoice is fully paid.</p>
+<form id="clientDocumentUploadForm"><label for="clientDocumentRequest">Service request</label><select id="clientDocumentRequest" required><option value="">Loading your requests...</option></select><label for="clientDocumentFile">Choose a file (maximum 20 MB)</label><input id="clientDocumentFile" type="file" required><button class="btn btn-blue" id="clientDocumentUploadButton" type="submit">Upload My Document</button></form>
+<button class="btn" type="button" onclick="loadClientDocuments()">Refresh My Documents</button><div id="clientDocumentsList"></div><p class="portal-message" id="clientDocumentsMessage" aria-live="polite"></p>
+<button class="btn" type="button" onclick="logoutClient()">Log Out</button></div>
+<div class="portal-box" id="adminDashboardBox"><h2 style="color:#092957">MDA Administration Dashboard</h2><p id="adminWelcome"></p><div class="service-grid"><div class="service-card"><h3>Total Clients</h3><h2 id="adminTotalClients">0</h2></div><div class="service-card"><h3>Total Requests</h3><h2 id="adminTotalRequests">0</h2></div><div class="service-card"><h3>Pending Requests</h3><h2 id="adminPendingRequests">0</h2></div></div><hr><h3>Registered Clients</h3><button class="btn btn-blue" type="button" onclick="loadAdminDashboard()">Refresh Dashboard</button><div id="adminClientsList"></div><hr><h3>Service Request Management</h3><div id="adminRequestsList"></div>
+<hr><h3>Client Document Management</h3>
+<p>Upload client files against an existing service request. Completed deliverables must be linked to the relevant invoice.</p>
+<form id="adminDocumentForm">
+<label for="adminDocumentRequest">Client service request</label><select id="adminDocumentRequest" required><option value="">Loading service requests...</option></select>
+<label for="adminDocumentInvoice">Related invoice (required for completed deliverables)</label><select id="adminDocumentInvoice"><option value="">No invoice selected</option></select>
+<label for="adminDocumentType">Document type</label><select id="adminDocumentType" required><option value="Work In Progress">Work In Progress</option><option value="Completed Deliverable">Completed Deliverable</option></select>
+<label for="adminDocumentFile">Choose document (maximum 20 MB)</label><input id="adminDocumentFile" type="file" required>
+<button class="btn btn-blue" id="adminDocumentUploadButton" type="submit">Upload Document</button>
+</form>
+<p class="portal-message" id="adminDocumentMessage" aria-live="polite"></p>
+<h3>Uploaded Client Documents</h3><button class="btn" type="button" onclick="loadAdminDocuments()">Refresh Documents</button><div id="adminDocumentsList"></div>
+<p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
 <div class="portal-box" id="serviceRequestsBox"><h3>Submit a Service Request</h3><form id="serviceRequestForm"><label for="requestCategory">Service Category</label><select id="requestCategory" required><option value="">Select Category</option><option value="Accounting Services">Accounting Services</option><option value="Tax Services">Tax Services</option><option value="Business Registration">Business Registration</option><option value="Business Consultancy">Business Consultancy</option><option value="Auditing Services">Auditing Services</option><option value="Other Services">Other Services</option></select><label for="requestService">Service Required</label><input id="requestService" type="text" placeholder="Enter the service you need" required><label for="requestDescription">Describe Your Requirements</label><textarea id="requestDescription" rows="4" placeholder="Explain what you need..." required></textarea><label for="requestCurrency">Preferred Currency</label><select id="requestCurrency" required><option value="USD">USD</option><option value="ZWG">ZWG</option></select><button class="btn" type="submit">Submit Request</button></form><p class="portal-message" id="requestMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('dashboard')">Back to Dashboard</button></div>
 </section>
 
@@ -93,6 +109,8 @@ function showPortalForm(formName){
  if(!selected){console.error("Portal section not found:",formName);return;}
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
+ if(formName==="dashboard")loadClientDocuments();
+ if(formName==="adminDashboard")loadAdminDocuments();
 }
 window.showPortalForm=showPortalForm;
 function setMessage(id,text){const el=document.getElementById(id);if(el)el.textContent=text;}
@@ -192,6 +210,140 @@ async function loadAdminDashboard(){
  });
  message.textContent="Dashboard loaded successfully.";
 }
+
+// ---------------- MDA DOCUMENT MANAGEMENT ----------------
+let mdaAdminRequestsCache=[];
+
+async function loadAdminDocuments(){
+ const list=document.getElementById("adminDocumentsList");
+ const message=document.getElementById("adminDocumentMessage");
+ const requestSelect=document.getElementById("adminDocumentRequest");
+ if(!list||!requestSelect)return;
+ if(!(await checkMdaAdmin())){if(message)message.textContent="Administrator access required.";return;}
+ if(message)message.textContent="Loading document management...";
+ const {data:requests,error:requestError}=await supabaseClient.from("service_requests").select("id,client_id,service_name,service_category,status").order("created_at",{ascending:false});
+ if(requestError){if(message)message.textContent="Unable to load service requests: "+requestError.message;return;}
+ const {data:clients,error:clientError}=await supabaseClient.from("profiles").select("id,full_name,client_number");
+ if(clientError){if(message)message.textContent="Unable to load clients: "+clientError.message;return;}
+ mdaAdminRequestsCache=requests||[];
+ requestSelect.replaceChildren(new Option("Select a client service request",""));
+ mdaAdminRequestsCache.forEach(r=>{const c=clients.find(x=>x.id===r.client_id);const label=(c?.full_name||"Client")+" — "+(c?.client_number||"")+" — "+(r.service_name||r.service_category||"Service");requestSelect.add(new Option(label,r.id));});
+ const {data:docs,error:docsError}=await supabaseClient.from("documents").select("id,client_id,request_id,invoice_id,file_name,storage_path,mime_type,file_size,document_type,uploaded_at").order("uploaded_at",{ascending:false});
+ if(docsError){list.textContent="Unable to load documents: "+docsError.message; if(message)message.textContent=docsError.message;return;}
+ list.replaceChildren();
+ if(!docs?.length){list.textContent="No client documents have been registered yet.";}else{
+  for(const d of docs){
+   const card=document.createElement("div");card.className="service-card";
+   const req=mdaAdminRequestsCache.find(r=>r.id===d.request_id);
+   const client=clients.find(c=>c.id===d.client_id);
+   [["File: ",d.file_name],["Client: ",client?.full_name||"Unknown"],["Service: ",req?.service_name||"Unknown"],["Type: ",d.document_type],["Uploaded: ",d.uploaded_at?new Date(d.uploaded_at).toLocaleString():"Unknown"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+(v??"");card.appendChild(p);});
+   const download=document.createElement("button");download.className="btn btn-blue";download.type="button";download.textContent="Download / Preview";
+   download.addEventListener("click",async()=>{download.disabled=true;const {data,error}=await supabaseClient.storage.from("mda-client-documents").createSignedUrl(d.storage_path,60);download.disabled=false;if(error){if(message)message.textContent="Unable to create download link: "+error.message;return;}window.open(data.signedUrl,"_blank","noopener");});
+   card.appendChild(download);list.appendChild(card);
+  }
+ }
+ if(message)message.textContent="Document management loaded.";
+}
+
+async function loadInvoicesForAdminRequest(){
+ const requestId=document.getElementById("adminDocumentRequest")?.value;
+ const invoiceSelect=document.getElementById("adminDocumentInvoice");
+ if(!invoiceSelect)return;
+ invoiceSelect.replaceChildren(new Option("No invoice selected",""));
+ const req=mdaAdminRequestsCache.find(r=>r.id===requestId);if(!req)return;
+ const {data:invoices,error}=await supabaseClient.from("invoices").select("id,invoice_number,status,quotation_id").eq("client_id",req.client_id).order("created_at",{ascending:false});
+ if(error){setMessage("adminDocumentMessage","Unable to load invoices: "+error.message);return;}
+ const quoteIds=(invoices||[]).map(i=>i.quotation_id).filter(Boolean);
+ if(!quoteIds.length)return;
+ const {data:quotes,error:quoteError}=await supabaseClient.from("quotations").select("id,request_id").in("id",quoteIds);
+ if(quoteError){setMessage("adminDocumentMessage","Unable to match invoices: "+quoteError.message);return;}
+ (invoices||[]).filter(i=>quotes?.some(q=>q.id===i.quotation_id&&q.request_id===requestId)).forEach(i=>invoiceSelect.add(new Option(i.invoice_number+" — "+i.status,i.id)));
+}
+
+document.getElementById("adminDocumentRequest").addEventListener("change",loadInvoicesForAdminRequest);
+document.getElementById("adminDocumentType").addEventListener("change",()=>{
+ const type=document.getElementById("adminDocumentType").value;
+ document.getElementById("adminDocumentInvoice").required=(type==="Completed Deliverable");
+});
+
+document.getElementById("adminDocumentForm").addEventListener("submit",async function(e){
+ e.preventDefault();const message=document.getElementById("adminDocumentMessage"),button=document.getElementById("adminDocumentUploadButton");
+ if(!(await checkMdaAdmin())){message.textContent="Administrator access denied.";return;}
+ const requestId=document.getElementById("adminDocumentRequest").value;
+ const req=mdaAdminRequestsCache.find(r=>r.id===requestId);
+ const file=document.getElementById("adminDocumentFile").files[0];
+ const type=document.getElementById("adminDocumentType").value;
+ const invoiceId=document.getElementById("adminDocumentInvoice").value||null;
+ if(!req||!file){message.textContent="Select a service request and a file.";return;}
+ if(file.size>20971520){message.textContent="The selected file exceeds the 20 MB limit.";return;}
+ if(type==="Completed Deliverable"&&!invoiceId){message.textContent="Select the invoice related to this completed deliverable.";return;}
+ button.disabled=true;message.textContent="Uploading document...";
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=req.client_id+"/"+req.id+"/"+Date.now()+"_"+safeName;
+ const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(path,file,{upsert:false,contentType:file.type||undefined});
+ if(uploadError){message.textContent="File upload failed: "+uploadError.message;button.disabled=false;return;}
+ const record={client_id:req.client_id,request_id:req.id,invoice_id:invoiceId,file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,document_type:type};
+ const {error:recordError}=await supabaseClient.from("documents").insert([record]);
+ if(recordError){message.textContent="The file uploaded, but its document record could not be saved: "+recordError.message+". Keep this path for recovery: "+path;button.disabled=false;return;}
+ this.reset();document.getElementById("adminDocumentInvoice").required=false;
+ message.textContent="Document uploaded and registered successfully.";button.disabled=false;
+ await loadAdminDocuments();
+});
+
+document.getElementById("clientDocumentUploadForm").addEventListener("submit",async function(e){
+ e.preventDefault();const message=document.getElementById("clientDocumentsMessage"),button=document.getElementById("clientDocumentUploadButton");
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();const user=sessionData?.session?.user;
+ if(sessionError||!user){message.textContent="Please log in again.";return;}
+ const requestId=document.getElementById("clientDocumentRequest").value,file=document.getElementById("clientDocumentFile").files[0];
+ if(!requestId||!file){message.textContent="Select your service request and a file.";return;}
+ if(file.size>20971520){message.textContent="The selected file exceeds the 20 MB limit.";return;}
+ button.disabled=true;message.textContent="Uploading your document...";
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+requestId+"/"+Date.now()+"_"+safeName;
+ const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(path,file,{upsert:false,contentType:file.type||undefined});
+ if(uploadError){message.textContent="Upload failed: "+uploadError.message;button.disabled=false;return;}
+ const record={client_id:user.id,request_id:requestId,file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,document_type:"Client Upload"};
+ const {error:recordError}=await supabaseClient.from("documents").insert([record]);
+ if(recordError){message.textContent="The file uploaded, but its record could not be saved: "+recordError.message+". Keep this path for support: "+path;button.disabled=false;return;}
+ this.reset();message.textContent="Your document has been uploaded successfully.";button.disabled=false;await loadClientDocuments();
+});
+
+async function loadClientDocuments(){
+ const list=document.getElementById("clientDocumentsList"),message=document.getElementById("clientDocumentsMessage");
+ if(!list||!message)return;
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();const user=sessionData?.session?.user;
+ if(sessionError||!user){list.textContent="Please log in again.";return;}
+ list.textContent="Loading your documents...";message.textContent="";
+ const requestSelect=document.getElementById("clientDocumentRequest");
+ if(requestSelect){const {data:requests,error:requestError}=await supabaseClient.from("service_requests").select("id,service_name,service_category,status").eq("client_id",user.id).order("created_at",{ascending:false});requestSelect.replaceChildren(new Option("Select a service request",""));if(requestError){message.textContent="Unable to load your service requests: "+requestError.message;}else (requests||[]).forEach(r=>requestSelect.add(new Option((r.service_name||r.service_category)+" — "+r.status,r.id)));}
+ const {data:docs,error}=await supabaseClient.from("documents").select("id,file_name,storage_path,document_type,invoice_id,uploaded_at").eq("client_id",user.id).order("uploaded_at",{ascending:false});
+ if(error){list.textContent="Unable to load your documents.";message.textContent=error.message;return;}
+ list.replaceChildren();
+ if(!docs?.length){list.textContent="No documents have been uploaded to your account yet.";return;}
+ for(const d of docs){
+  const card=document.createElement("div");card.className="service-card";
+  const title=document.createElement("p");title.textContent="File: "+d.file_name;card.appendChild(title);
+  const kind=document.createElement("p");kind.textContent="Type: "+d.document_type;card.appendChild(kind);
+  const date=document.createElement("p");date.textContent="Uploaded: "+(d.uploaded_at?new Date(d.uploaded_at).toLocaleString():"Unknown");card.appendChild(date);
+  if(d.document_type==="Work In Progress"){
+   const note=document.createElement("p");note.textContent="Work is in progress. This file is not available for client download.";card.appendChild(note);
+  }else if(d.document_type==="Completed Deliverable"){
+   let paid=false;
+   if(d.invoice_id){const {data:invoice}=await supabaseClient.from("invoices").select("status").eq("id",d.invoice_id).maybeSingle();paid=invoice?.status==="Paid";}
+   if(!paid){const note=document.createElement("p");note.textContent="Available after the related invoice has been fully paid.";card.appendChild(note);}
+   else addClientDownloadButton(card,d,message);
+  }else{
+   addClientDownloadButton(card,d,message);
+  }
+  list.appendChild(card);
+ }
+}
+
+function addClientDownloadButton(card,doc,message){
+ const button=document.createElement("button");button.className="btn btn-blue";button.type="button";button.textContent="Download Document";
+ button.addEventListener("click",async()=>{button.disabled=true;const {data,error}=await supabaseClient.storage.from("mda-client-documents").createSignedUrl(doc.storage_path,60);button.disabled=false;if(error){message.textContent="Download unavailable: "+error.message;return;}window.open(data.signedUrl,"_blank","noopener");});
+ card.appendChild(button);
+}
+window.loadClientDocuments=loadClientDocuments;window.loadAdminDocuments=loadAdminDocuments;
 
 async function loadClientDashboard(user){
  const message=document.getElementById("loginMessage");message.textContent="Loading your client account...";
