@@ -652,132 +652,9 @@ footer a {
   </div>
 </section>
 
-<!-- CLIENT PORTAL -->
 
-<section class="portal" id="portal">
 
-  <h2 class="section-title">MDA Client Portal</h2>
-  <p>Welcome to Motion Digital & Accounts Services.</p>
-  <p>Create an account or log in to access your personal client dashboard.</p>
-
-  <div class="portal-actions">
-    <button class="btn" type="button" onclick="showPortalForm('register')">Create Account</button>
-    <button class="btn" type="button" onclick="showPortalForm('login')">Client Login</button>
-  </div>
-
-  <!-- REGISTRATION -->
-
-  <div class="portal-box" id="registerBox">
-    <h3>Create Your Client Account</h3>
-
-    <form id="registerForm">
-      <input id="regName" type="text" placeholder="Full Name" required>
-      <input id="regEmail" type="email" placeholder="Email Address" required>
-      <input id="regPhone" type="tel" placeholder="Phone Number" required>
-      <input id="regWhatsapp" type="tel" placeholder="WhatsApp Number">
-      <input id="regCountry" type="text" placeholder="Country" value="Zimbabwe" required>
-      <input id="regAddress" type="text" placeholder="Address">
-      <input id="regPassword" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
-      <input id="regConfirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
-
-      <button class="btn" type="submit">Register</button>
-    </form>
-
-    <p class="portal-message" id="registerMessage"></p>
-  </div>
-
-  <!-- LOGIN -->
-
-  <div class="portal-box" id="loginBox">
-    <h3>Client Login</h3>
-
-    <form id="loginForm">
-      <input id="loginEmail" type="email" placeholder="Email Address" required>
-      <input id="loginPassword" type="password" placeholder="Password" required>
-
-      <button class="btn" type="submit">Log In</button>
-    </form>
-
-    <p class="portal-message" id="loginMessage"></p>
-
-    <p><a href="#" onclick="showPortalForm('reset'); return false;">Forgot Password?</a></p>
-  </div>
-
-  <!-- PASSWORD RESET -->
-
-  <div class="portal-box" id="resetBox">
-    <h3>Reset Your Password</h3>
-
-    <form id="resetForm">
-      <input id="resetEmail" type="email" placeholder="Registered Email Address" required>
-
-      <button class="btn" type="submit">Send Reset Link</button>
-    </form>
-
-    <p class="portal-message" id="resetMessage"></p>
-  </div>
-
-  <!-- CLIENT DASHBOARD -->
-
-  <div class="portal-box" id="dashboardBox">
-
-    <h3>Welcome to Your Client Dashboard</h3>
-
-    <p id="clientWelcome"></p>
-
-    <p>Your MDA Client Number:</p>
-    <h2 id="clientNumber">Loading...</h2>
-    <p id="clientEmail"></p>
-
-    <hr>
-
-<button class="btn" type="button"
-onclick="
-document.getElementById('registerBox').style.display='block';
-document.getElementById('loginBox').style.display='none';
-document.getElementById('resetBox').style.display='none';
-document.getElementById('dashboardBox').style.display='none';
-document.getElementById('serviceRequestsBox').style.display='none';
-">
-Create Account
-</button>
-
-    <h3>My Profile</h3>
-    <p>View and update your personal information below.</p>
-
-    <form id="profileForm">
-
-      <label>Full Name</label>
-      <input id="profileName" type="text" required>
-
-      <label>Email Address</label>
-      <input id="profileEmail" type="email" readonly>
-
-      <label>Phone Number</label>
-      <input id="profilePhone" type="tel" required>
-
-      <label>WhatsApp Number</label>
-      <input id="profileWhatsapp" type="tel">
-
-      <label>Country</label>
-      <input id="profileCountry" type="text">
-
-      <label>Address</label>
-      <input id="profileAddress" type="text">
-
-      <button class="btn" type="submit">Save Profile Changes</button>
-
-    </form>
-
-    <p class="portal-message" id="profileMessage"></p>
-
-    <button class="btn" type="button" onclick="logoutClient()">
-      Log Out
-    </button>
-
-  </div>
-<!-- MDA ADMIN DASHBOARD -->
-<div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
+    <width:1000px;">
 
   <h2 style="color:#092957;">MDA Administration Dashboard</h2>
   <p id="adminWelcome"></p>
@@ -900,91 +777,249 @@ Create Account
     </div>
 
     <div class="service-card">
-      <h3>Total Requests</h3>
-      <h2 id="adminTotalRequests">0</h2>
+
+<!-- CLIENT PORTAL -->
+
+<section class="portal" id="portal">
+
+  <h2 class="section-title">MDA Client Portal</h2>
+  <p>Welcome to Motion Digital & Accounts Services.</p>
+  <p>Create an account or log in to access your personal client dashboard.</p>
+
+  <div class="portal-actions">
+    <button class="btn" type="button" onclick="showPortalForm('register')">Create Account</button>
+    <button class="btn" type="button" onclick="showPortalForm('login')">Client Login</button>
+  </div>
+
+  <!-- REGISTRATION -->
+
+  <div class="portal-box" id="registerBox">
+    <h3>Create Your Client Account</h3>
+
+    <form id="registerForm">
+      <input id="regName" type="text" placeholder="Full Name" required>
+      <input id="regEmail" type="email" placeholder="Email Address" required>
+      <input id="regPhone" type="tel" placeholder="Phone Number" required>
+      <input id="regWhatsapp" type="tel" placeholder="WhatsApp Number">
+      <input id="regCountry" type="text" placeholder="Country" value="Zimbabwe" required>
+      <input id="regAddress" type="text" placeholder="Address">
+      <input id="regPassword" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
+      <input id="regConfirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
+
+      <button class="btn" type="submit">Register</button>
+    </form>
+
+    <p class="portal-message" id="registerMessage"></p>
+  </div>
+
+  <!-- LOGIN -->
+
+  <div class="portal-box" id="loginBox">
+    <h3>Client Login</h3>
+
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="Email Address" required>
+      <input id="loginPassword" type="password" placeholder="Password" required>
+
+      <button class="btn" type="submit">Log In</button>
+    </form>
+
+    <p class="portal-message" id="loginMessage"></p>
+
+    <p><a href="#" onclick="showPortalForm('reset'); return false;">Forgot Password?</a></p>
+  </div>
+
+  <!-- PASSWORD RESET -->
+
+  <div class="portal-box" id="resetBox">
+    <h3>Reset Your Password</h3>
+
+    <form id="resetForm">
+      <input id="resetEmail" type="email" placeholder="Registered Email Address" required>
+
+      <button class="btn" type="submit">Send Reset Link</button>
+    </form>
+
+    <p class="portal-message" id="resetMessage"></p>
+  </div>
+
+  <!-- CLIENT DASHBOARD -->
+
+  <div class="portal-box" id="dashboardBox">
+
+    <h3>Welcome to Your Client Dashboard</h3>
+
+    <p id="clientWelcome"></p>
+
+    <p>Your MDA Client Number:</p>
+    <h2 id="clientNumber">Loading...</h2>
+    <p id="clientEmail"></p>
+
+    <hr>
+
+    <!-- CLIENT PROFILE -->
+
+    <h3>My Profile</h3>
+    <p>View and update your personal information below.</p>
+
+    <form id="profileForm">
+
+      <label>Full Name</label>
+      <input id="profileName" type="text" required>
+
+      <label>Email Address</label>
+      <input id="profileEmail" type="email" readonly>
+
+      <label>Phone Number</label>
+      <input id="profilePhone" type="tel" required>
+
+      <label>WhatsApp Number</label>
+      <input id="profileWhatsapp" type="tel">
+
+      <label>Country</label>
+      <input id="profileCountry" type="text">
+
+      <label>Address</label>
+      <input id="profileAddress" type="text">
+
+      <button class="btn" type="submit">Save Profile Changes</button>
+
+    </form>
+
+    <p class="portal-message" id="profileMessage"></p>
+
+    <hr>
+
+    <!-- CLIENT SERVICE REQUEST HISTORY -->
+
+    <h3>My Service Requests</h3>
+    <p>Submit new requests and track the progress of your existing requests.</p>
+
+    <button class="btn btn-blue" type="button"
+      onclick="showPortalForm('serviceRequests')">
+      Submit New Service Request
+    </button>
+
+    <button class="btn" type="button"
+      onclick="loadMyServiceRequests()">
+      Refresh My Requests
+    </button>
+
+    <div id="myRequestsList">
+      <p>Your submitted requests will appear here.</p>
     </div>
 
-    <div class="service-card">
-      <h3>Pending Requests</h3>
-      <h2 id="adminPendingRequests">0</h2>
-    </div>
+    <p class="portal-message" id="historyMessage"></p>
+
+    <hr>
+
+    <button class="btn" type="button" onclick="logoutClient()">
+      Log Out
+    </button>
 
   </div>
 
-  <hr>
+  <!-- MDA ADMIN DASHBOARD -->
 
-  <h3>Registered Clients</h3>
+  <div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
 
-  <button class="btn btn-blue" type="button"
-    onclick="loadAdminDashboard()">
-    Refresh Dashboard
-  </button>
+    <h2 style="color:#092957;">MDA Administration Dashboard</h2>
 
-  <div id="adminClientsList"></div>
+    <p id="adminWelcome"></p>
 
-  <hr>
+    <div class="service-grid">
 
-  <h3>Service Request Management</h3>
+      <div class="service-card">
+        <h3>Total Clients</h3>
+        <h2 id="adminTotalClients">0</h2>
+      </div>
 
-  <div id="adminRequestsList"></div>
+      <div class="service-card">
+        <h3>Total Requests</h3>
+        <h2 id="adminTotalRequests">0</h2>
+      </div>
 
-  <p id="adminMessage" class="portal-message"></p>
+      <div class="service-card">
+        <h3>Pending Requests</h3>
+        <h2 id="adminPendingRequests">0</h2>
+      </div>
 
-  <button class="btn" type="button" onclick="logoutClient()">
-    Administrator Log Out
-  </button>
+    </div>
 
-</div>
+    <hr>
 
-<!-- SERVICE REQUEST FORM -->
+    <h3>Registered Clients</h3>
 
-<div class="portal-box" id="serviceRequestsBox">
+    <button class="btn btn-blue" type="button"
+      onclick="loadAdminDashboard()">
+      Refresh Dashboard
+    </button>
 
-  <h3>Submit a Service Request</h3>
+    <div id="adminClientsList"></div>
 
-  <form id="serviceRequestForm">
+    <hr>
 
-    <label>Service Category</label>
+    <h3>Service Request Management</h3>
 
-    <select id="requestCategory" required>
-      <option value="">Select Category</option>
-      <option value="Accounting Services">Accounting Services</option>
-      <option value="Tax Services">Tax Services</option>
-      <option value="Business Registration">Business Registration</option>
-      <option value="Business Consultancy">Business Consultancy</option>
-      <option value="Auditing Services">Auditing Services</option>
-      <option value="Other Services">Other Services</option>
-    </select>
+    <div id="adminRequestsList"></div>
 
-    <label>Service Required</label>
+    <p id="adminMessage" class="portal-message"></p>
 
-    <input id="requestService" type="text"
-      placeholder="Enter the service you need" required>
+    <button class="btn" type="button" onclick="logoutClient()">
+      Administrator Log Out
+    </button>
 
-    <label>Describe Your Requirements</label>
+  </div>
 
-    <textarea id="requestDescription" required
-      placeholder="Explain what you need..." rows="4"></textarea>
+  <!-- SERVICE REQUEST FORM -->
 
-    <label>Preferred Currency</label>
+  <div class="portal-box" id="serviceRequestsBox">
 
-    <select id="requestCurrency" required>
-      <option value="USD">USD</option>
-      <option value="ZWG">ZWG</option>
-    </select>
+    <h3>Submit a Service Request</h3>
 
-    <button class="btn" type="submit">Submit Request</button>
+    <form id="serviceRequestForm">
 
-  </form>
+      <label>Service Category</label>
 
-  <p class="portal-message" id="requestMessage"></p>
+      <select id="requestCategory" required>
+        <option value="">Select Category</option>
+        <option value="Accounting Services">Accounting Services</option>
+        <option value="Tax Services">Tax Services</option>
+        <option value="Business Registration">Business Registration</option>
+        <option value="Business Consultancy">Business Consultancy</option>
+        <option value="Auditing Services">Auditing Services</option>
+        <option value="Other Services">Other Services</option>
+      </select>
 
-  <button class="btn" type="button"
-    onclick="showPortalForm('dashboard')">
-    Back to Dashboard
-  </button>
+      <label>Service Required</label>
 
-</div>
+      <input id="requestService" type="text"
+        placeholder="Enter the service you need" required>
+
+      <label>Describe Your Requirements</label>
+
+      <textarea id="requestDescription" required
+        placeholder="Explain what you need..." rows="4"></textarea>
+
+      <label>Preferred Currency</label>
+
+      <select id="requestCurrency" required>
+        <option value="USD">USD</option>
+        <option value="ZWG">ZWG</option>
+      </select>
+
+      <button class="btn" type="submit">Submit Request</button>
+
+    </form>
+
+    <p class="portal-message" id="requestMessage"></p>
+
+    <button class="btn" type="button"
+      onclick="showPortalForm('dashboard')">
+      Back to Dashboard
+    </button>
+
+  </div>
 
 </section>
 
