@@ -63,6 +63,7 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <form id="profileForm"><label for="profileName">Full Name</label><input id="profileName" type="text" required><label for="profileEmail">Email Address</label><input id="profileEmail" type="email" readonly><label for="profilePhone">Phone Number</label><input id="profilePhone" type="tel" required><label for="profileWhatsapp">WhatsApp Number</label><input id="profileWhatsapp" type="tel"><label for="profileCountry">Country</label><input id="profileCountry" type="text"><label for="profileAddress">Address</label><input id="profileAddress" type="text"><button class="btn" type="submit">Save Profile Changes</button></form><p class="portal-message" id="profileMessage" aria-live="polite"></p>
 <hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p>
 <hr><h3>My Quotations</h3><p>Review quotations prepared for your service requests. You can accept or reject a quotation while it is awaiting your response.</p><button class="btn btn-blue" type="button" onclick="loadClientQuotations()">Refresh My Quotations</button><div id="clientQuotationsList"><p>Your quotations will appear here when issued.</p></div><p class="portal-message" id="clientQuotationsMessage" aria-live="polite"></p>
+<hr><h3>My Invoices &amp; Payments</h3><p>View invoices issued to your account, check your balance, and submit payment details for MDA to verify. A 50% deposit is normally required before work begins.</p><button class="btn btn-blue" type="button" onclick="loadClientInvoices()">Refresh My Invoices</button><div id="clientInvoicesList"><p>Your invoices will appear here when issued.</p></div><p class="portal-message" id="clientInvoicesMessage" aria-live="polite"></p>
 <hr><h3>My Documents</h3><p>Upload your source documents for an existing service request. Original uploads are available to you. Work in progress remains private, and completed deliverables become downloadable after the related invoice is fully paid.</p>
 <form id="clientDocumentUploadForm"><label for="clientDocumentRequest">Service request</label><select id="clientDocumentRequest" required><option value="">Loading your requests...</option></select><label for="clientDocumentFile">Choose a file (maximum 20 MB)</label><input id="clientDocumentFile" type="file" required><button class="btn btn-blue" id="clientDocumentUploadButton" type="submit">Upload My Document</button></form>
 <button class="btn" type="button" onclick="loadClientDocuments()">Refresh My Documents</button><div id="clientDocumentsList"></div><p class="portal-message" id="clientDocumentsMessage" aria-live="polite"></p>
@@ -124,7 +125,7 @@ function showPortalForm(formName){
  if(!selected){console.error("Portal section not found:",formName);return;}
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
- if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();}
+ if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();loadClientInvoices();}
  if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();}
 }
 window.showPortalForm=showPortalForm;
@@ -373,6 +374,73 @@ async function loadAdminInvoices(){
  if(message)message.textContent="Loaded "+invoices.length+" invoice(s) and "+payments.length+" payment record(s).";
 }
 window.loadAdminInvoices=loadAdminInvoices;
+
+async function loadClientInvoices(){
+ const list=document.getElementById("clientInvoicesList"),message=document.getElementById("clientInvoicesMessage");
+ if(!list||!message)return;
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+ const user=sessionData?.session?.user;
+ if(sessionError||!user){list.textContent="Please log in again.";return;}
+ list.textContent="Loading your invoices...";message.textContent="";
+ const [invoiceResult,paymentResult,quoteResult]=await Promise.all([
+  supabaseClient.from("invoices").select("id,invoice_number,quotation_id,currency,subtotal,discount,total,status,issue_date,due_date,created_at").eq("client_id",user.id).order("created_at",{ascending:false}),
+  supabaseClient.from("payments").select("id,invoice_id,amount,currency,payment_method,payment_reference,status,created_at,verified_at").eq("client_id",user.id).order("created_at",{ascending:false}),
+  supabaseClient.from("quotations").select("id,deposit_required,request_id").eq("client_id",user.id)
+ ]);
+ if(invoiceResult.error){list.textContent="Unable to load your invoices: "+invoiceResult.error.message;return;}
+ if(paymentResult.error){list.textContent="Unable to load your payment records: "+paymentResult.error.message;return;}
+ if(quoteResult.error){list.textContent="Unable to load quotation details: "+quoteResult.error.message;return;}
+ const invoices=invoiceResult.data||[],payments=paymentResult.data||[],quotes=quoteResult.data||[];
+ list.replaceChildren();
+ if(!invoices.length){list.textContent="You do not have any invoices yet. An invoice will appear here after MDA issues one for an accepted quotation.";return;}
+ for(const inv of invoices){
+  const card=document.createElement("article");card.className="invoice-card";
+  const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
+  const relatedPayments=payments.filter(p=>p.invoice_id===inv.id);
+  const verified=relatedPayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const pending=relatedPayments.filter(p=>p.status==="Pending Verification").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const total=Number(inv.total||0),balance=Math.max(0,total-verified),available=Math.max(0,total-verified-pending);
+  const quote=quotes.find(q=>q.id===inv.quotation_id);
+  const rows=[
+   ["Issue date: ",inv.issue_date||"Not available"],
+   ["Due date: ",inv.due_date||"Not specified"],
+   ["Invoice total: ",mdaMoney(total,inv.currency)],
+   ["Deposit required: ",quote?mdaMoney(quote.deposit_required,inv.currency):mdaMoney(total*0.5,inv.currency)],
+   ["Verified payments: ",mdaMoney(verified,inv.currency)],
+   ["Payments awaiting verification: ",mdaMoney(pending,inv.currency)],
+   ["Outstanding balance: ",mdaMoney(balance,inv.currency)]
+  ];
+  rows.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
+  const status=document.createElement("div");status.className="invoice-summary";status.textContent="Invoice status: "+(inv.status||"Unknown");card.appendChild(status);
+  const historyTitle=document.createElement("h5");historyTitle.textContent="My payment submissions";card.appendChild(historyTitle);
+  if(!relatedPayments.length){const empty=document.createElement("p");empty.textContent="No payments have been submitted for this invoice yet.";card.appendChild(empty);}
+  relatedPayments.forEach(payment=>{const entry=document.createElement("div");entry.className="payment-entry";const p=document.createElement("p");p.textContent=mdaMoney(payment.amount,payment.currency||inv.currency)+" — "+payment.status+" — "+payment.payment_method+(payment.payment_reference?" — Reference: "+payment.payment_reference:"");entry.appendChild(p);card.appendChild(entry);});
+  if(inv.status!=="Paid"&&available>0){
+   const form=document.createElement("form");form.className="client-payment-form";
+   const amountLabel=document.createElement("label");amountLabel.textContent="Payment amount ("+(inv.currency||"USD")+")";
+   const amount=document.createElement("input");amount.type="number";amount.min="0.01";amount.max=available.toFixed(2);amount.step="0.01";amount.required=true;amount.placeholder="Enter amount";amountLabel.appendChild(amount);
+   const methodLabel=document.createElement("label");methodLabel.textContent="Payment method";
+   const method=document.createElement("select");method.required=true;
+   [["","Select payment method"],["EcoCash","EcoCash"],["InnBucks","InnBucks"],["Bank Transfer","Bank Transfer"],["Cash","Cash"],["Other","Other"]].forEach(([value,label])=>method.add(new Option(label,value)));
+   methodLabel.appendChild(method);
+   const refLabel=document.createElement("label");refLabel.textContent="Payment reference (if available)";
+   const reference=document.createElement("input");reference.type="text";reference.maxLength=120;reference.placeholder="Transaction ID / reference";refLabel.appendChild(reference);
+   const submit=document.createElement("button");submit.type="submit";submit.className="btn btn-blue";submit.textContent="Submit Payment for Verification";
+   const note=document.createElement("p");note.textContent="Available to submit now: "+mdaMoney(available,inv.currency)+". Payments remain pending until MDA verifies them.";
+   form.append(amountLabel,methodLabel,refLabel,note,submit);
+   form.addEventListener("submit",async e=>{e.preventDefault();const value=Number(amount.value);if(!Number.isFinite(value)||value<=0||value>available){message.textContent="Enter an amount greater than zero and no more than the available balance.";return;}submit.disabled=true;submit.textContent="Submitting...";message.textContent="";
+    const {error}=await supabaseClient.rpc("mda_client_submit_payment",{p_invoice_id:inv.id,p_amount:value,p_payment_method:method.value,p_payment_reference:reference.value.trim()||null});
+    if(error){message.textContent="Payment submission failed: "+error.message;submit.disabled=false;submit.textContent="Submit Payment for Verification";return;}
+    message.textContent="Your payment has been submitted and is awaiting MDA verification.";await loadClientInvoices();
+   });
+   card.appendChild(form);
+  }else if(inv.status!=="Paid"&&pending>0){const note=document.createElement("p");note.textContent="Your submitted payment is awaiting verification. You can submit another payment after the pending amount has been reviewed.";card.appendChild(note);}
+  else if(inv.status==="Paid"){const note=document.createElement("p");note.textContent="This invoice is fully paid. Thank you.";card.appendChild(note);}
+  list.appendChild(card);
+ }
+ message.textContent="Loaded "+invoices.length+" invoice(s).";
+}
+window.loadClientInvoices=loadClientInvoices;
 
 async function loadClientQuotations(){
  const list=document.getElementById("clientQuotationsList"),message=document.getElementById("clientQuotationsMessage");if(!list||!message)return;
