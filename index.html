@@ -27,6 +27,7 @@ section{padding:55px 6%}.section-title{text-align:center;color:var(--navy);font-
 #serviceRequestsBox{background:#fff;color:#17243a}#serviceRequestsBox h3,#serviceRequestsBox label,#serviceRequestsBox p{color:#17243a}
 #adminDashboardBox{max-width:1100px}#adminDashboardBox .service-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}#adminDashboardBox .service-card h2{color:#092957;font-size:32px;font-weight:800}
 #adminClientsList,#adminRequestsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:15px}
+.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
 .contact{background:var(--light);text-align:center}.contact a{color:var(--blue);font-weight:bold;text-decoration:none}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;max-width:850px;margin:25px auto}.contact-item{background:white;padding:18px;border-radius:9px}
 footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-size:13px}footer a{color:var(--gold)}.float-wa{position:fixed;bottom:18px;right:18px;background:#168b50;color:white;padding:13px 17px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #555;z-index:10}
 @media(max-width:600px){header{justify-content:center;text-align:center}nav{justify-content:center;gap:12px}.hero{padding:60px 17px}section{padding:42px 5%}.section-title{font-size:26px}.portal-box{padding:18px}#adminDashboardBox{width:calc(100% - 20px)}}
@@ -61,11 +62,24 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <div class="portal-box" id="dashboardBox"><h3>Welcome to Your Client Dashboard</h3><p id="clientWelcome"></p><p>Your MDA Client Number:</p><h2 id="clientNumber">Loading...</h2><p id="clientEmail"></p><hr><h3>My Profile</h3><p>View and update your personal information below.</p>
 <form id="profileForm"><label for="profileName">Full Name</label><input id="profileName" type="text" required><label for="profileEmail">Email Address</label><input id="profileEmail" type="email" readonly><label for="profilePhone">Phone Number</label><input id="profilePhone" type="tel" required><label for="profileWhatsapp">WhatsApp Number</label><input id="profileWhatsapp" type="tel"><label for="profileCountry">Country</label><input id="profileCountry" type="text"><label for="profileAddress">Address</label><input id="profileAddress" type="text"><button class="btn" type="submit">Save Profile Changes</button></form><p class="portal-message" id="profileMessage" aria-live="polite"></p>
 <hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p>
+<hr><h3>My Quotations</h3><p>Review quotations prepared for your service requests. You can accept or reject a quotation while it is awaiting your response.</p><button class="btn btn-blue" type="button" onclick="loadClientQuotations()">Refresh My Quotations</button><div id="clientQuotationsList"><p>Your quotations will appear here when issued.</p></div><p class="portal-message" id="clientQuotationsMessage" aria-live="polite"></p>
 <hr><h3>My Documents</h3><p>Upload your source documents for an existing service request. Original uploads are available to you. Work in progress remains private, and completed deliverables become downloadable after the related invoice is fully paid.</p>
 <form id="clientDocumentUploadForm"><label for="clientDocumentRequest">Service request</label><select id="clientDocumentRequest" required><option value="">Loading your requests...</option></select><label for="clientDocumentFile">Choose a file (maximum 20 MB)</label><input id="clientDocumentFile" type="file" required><button class="btn btn-blue" id="clientDocumentUploadButton" type="submit">Upload My Document</button></form>
 <button class="btn" type="button" onclick="loadClientDocuments()">Refresh My Documents</button><div id="clientDocumentsList"></div><p class="portal-message" id="clientDocumentsMessage" aria-live="polite"></p>
 <button class="btn" type="button" onclick="logoutClient()">Log Out</button></div>
 <div class="portal-box" id="adminDashboardBox"><h2 style="color:#092957">MDA Administration Dashboard</h2><p id="adminWelcome"></p><div class="service-grid"><div class="service-card"><h3>Total Clients</h3><h2 id="adminTotalClients">0</h2></div><div class="service-card"><h3>Total Requests</h3><h2 id="adminTotalRequests">0</h2></div><div class="service-card"><h3>Pending Requests</h3><h2 id="adminPendingRequests">0</h2></div></div><hr><h3>Registered Clients</h3><button class="btn btn-blue" type="button" onclick="loadAdminDashboard()">Refresh Dashboard</button><div id="adminClientsList"></div><hr><h3>Service Request Management</h3><div id="adminRequestsList"></div>
+<hr><h3>Quotation Management</h3><p>Create a quotation for a client's service request, save it as a draft, then issue it when ready. The system calculates the 50% deposit and remaining balance.</p>
+<form id="adminQuotationForm">
+<label for="adminQuoteRequest">Client service request</label><select id="adminQuoteRequest" required><option value="">Loading service requests...</option></select>
+<label for="adminQuoteCurrency">Quotation currency</label><select id="adminQuoteCurrency" required><option value="USD">USD – United States Dollar</option><option value="ZWG">ZWG – Zimbabwe Gold</option></select>
+<h4>Quotation items</h4><div id="adminQuoteItems"></div><button class="btn btn-blue" type="button" id="addQuoteItemButton">Add Another Item</button>
+<label for="adminQuoteDiscount">Discount amount</label><input id="adminQuoteDiscount" type="number" min="0" step="0.01" value="0" required>
+<label for="adminQuoteExpiry">Expiry date (optional)</label><input id="adminQuoteExpiry" type="date">
+<label for="adminQuoteNotes">Notes / terms (optional)</label><textarea id="adminQuoteNotes" rows="3" placeholder="Add quotation notes or scope details"></textarea>
+<div class="quote-summary"><p>Subtotal: <strong id="adminQuoteSubtotal">0.00</strong></p><p>Discount: <strong id="adminQuoteDiscountDisplay">0.00</strong></p><p>Total: <strong id="adminQuoteTotal">0.00</strong></p><p>50% deposit required: <strong id="adminQuoteDeposit">0.00</strong></p><p>Balance due: <strong id="adminQuoteBalance">0.00</strong></p></div>
+<button class="btn" id="saveAdminQuotationButton" type="submit">Save Quotation as Draft</button>
+</form><p class="portal-message" id="adminQuotationMessage" aria-live="polite"></p>
+<h4>Existing Quotations</h4><button class="btn btn-blue" type="button" onclick="loadAdminQuotations()">Refresh Quotations</button><div id="adminQuotationsList"></div>
 <hr><h3>Client Document Management</h3>
 <p>Upload client files against an existing service request. Completed deliverables must be linked to the relevant invoice.</p>
 <form id="adminDocumentForm">
@@ -109,8 +123,8 @@ function showPortalForm(formName){
  if(!selected){console.error("Portal section not found:",formName);return;}
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
- if(formName==="dashboard")loadClientDocuments();
- if(formName==="adminDashboard")loadAdminDocuments();
+ if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();}
+ if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();}
 }
 window.showPortalForm=showPortalForm;
 function setMessage(id,text){const el=document.getElementById(id);if(el)el.textContent=text;}
@@ -209,7 +223,102 @@ async function loadAdminDashboard(){
   card.append(label,select,save);requestsList.appendChild(card);
  });
  message.textContent="Dashboard loaded successfully.";
+ await loadAdminQuotationRequests();await loadAdminQuotations();
 }
+
+// ---------------- MDA QUOTATION MANAGEMENT ----------------
+function mdaMoney(value,currency){
+ const n=Number(value||0);return (currency||"USD")==="ZWG"?"ZWG "+n.toFixed(2):"USD "+n.toFixed(2);
+}
+function addAdminQuoteItem(description="",quantity="1",unitPrice=""){
+ const host=document.getElementById("adminQuoteItems");if(!host)return;
+ if(host.children.length>=40){setMessage("adminQuotationMessage","A quotation can contain no more than 40 items.");return;}
+ const row=document.createElement("div");row.className="quote-item-row";
+ const desc=document.createElement("input");desc.type="text";desc.placeholder="Item / service description";desc.setAttribute("aria-label","Item description");desc.required=true;desc.value=description;
+ const qty=document.createElement("input");qty.type="number";qty.min="0.000001";qty.max="100000";qty.step="any";qty.placeholder="Quantity";qty.setAttribute("aria-label","Quantity");qty.required=true;qty.value=quantity;
+ const price=document.createElement("input");price.type="number";price.min="0";price.max="100000000";price.step="0.01";price.placeholder="Unit price";price.setAttribute("aria-label","Unit price");price.required=true;price.value=unitPrice;
+ const remove=document.createElement("button");remove.type="button";remove.className="btn";remove.textContent="Remove";remove.addEventListener("click",()=>{row.remove();if(!host.children.length)addAdminQuoteItem();updateAdminQuotePreview();});
+ [desc,qty,price].forEach(el=>el.addEventListener("input",updateAdminQuotePreview));row.append(desc,qty,price,remove);host.appendChild(row);updateAdminQuotePreview();
+}
+function getAdminQuoteItems(){
+ return [...document.querySelectorAll("#adminQuoteItems .quote-item-row")].map(row=>({description:row.children[0].value.trim(),quantity:Number(row.children[1].value),unit_price:Number(row.children[2].value)}));
+}
+function updateAdminQuotePreview(){
+ const currency=document.getElementById("adminQuoteCurrency")?.value||"USD",items=getAdminQuoteItems();
+ const subtotal=items.reduce((sum,item)=>sum+(Number.isFinite(item.quantity)&&Number.isFinite(item.unit_price)?Math.round(item.quantity*item.unit_price*100)/100:0),0);
+ const discount=Math.max(0,Number(document.getElementById("adminQuoteDiscount")?.value||0)),total=Math.max(0,subtotal-discount),deposit=Math.round(total*.5*100)/100,balance=total-deposit;
+ const values={adminQuoteSubtotal:subtotal,adminQuoteDiscountDisplay:discount,adminQuoteTotal:total,adminQuoteDeposit:deposit,adminQuoteBalance:balance};
+ Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=mdaMoney(value,currency);});
+}
+async function loadAdminQuotationRequests(){
+ const select=document.getElementById("adminQuoteRequest");if(!select)return;
+ const {data:requests,error}=await supabaseClient.from("service_requests").select("id,client_id,service_name,service_category,status,preferred_currency,created_at").order("created_at",{ascending:false});
+ if(error){setMessage("adminQuotationMessage","Unable to load service requests: "+error.message);return;}
+ const {data:clients,error:clientError}=await supabaseClient.from("profiles").select("id,full_name,client_number");
+ if(clientError){setMessage("adminQuotationMessage","Unable to load clients: "+clientError.message);return;}
+ select.replaceChildren(new Option("Select a service request",""));
+ (requests||[]).filter(r=>r.status!=="Cancelled").forEach(r=>{const client=(clients||[]).find(c=>c.id===r.client_id);const label=(client?.full_name||"Client")+" — "+(client?.client_number||"")+" — "+(r.service_name||r.service_category||"Service")+" ("+(r.status||"Submitted")+")";select.add(new Option(label,r.id));});
+ select.onchange=()=>{const r=(requests||[]).find(x=>x.id===select.value);if(r&&["USD","ZWG"].includes(r.preferred_currency))document.getElementById("adminQuoteCurrency").value=r.preferred_currency;updateAdminQuotePreview();};
+}
+document.getElementById("addQuoteItemButton").addEventListener("click",()=>addAdminQuoteItem());
+document.getElementById("adminQuoteCurrency").addEventListener("change",updateAdminQuotePreview);
+document.getElementById("adminQuoteDiscount").addEventListener("input",updateAdminQuotePreview);
+addAdminQuoteItem();
+document.getElementById("adminQuotationForm").addEventListener("submit",async function(e){
+ e.preventDefault();const message=document.getElementById("adminQuotationMessage"),button=document.getElementById("saveAdminQuotationButton");
+ if(!(await checkMdaAdmin())){message.textContent="Administrator access required.";return;}
+ const requestId=document.getElementById("adminQuoteRequest").value,currency=document.getElementById("adminQuoteCurrency").value,items=getAdminQuoteItems(),discount=Number(document.getElementById("adminQuoteDiscount").value||0);
+ if(!requestId){message.textContent="Select a client service request.";return;}
+ if(!items.length||items.length>40){message.textContent="Add between 1 and 40 quotation items.";return;}
+ for(let i=0;i<items.length;i++){const x=items[i];if(!x.description||!Number.isFinite(x.quantity)||x.quantity<=0||x.quantity>100000||!Number.isFinite(x.unit_price)||x.unit_price<0||x.unit_price>100000000){message.textContent="Check item "+(i+1)+": description, quantity and unit price must be valid.";return;}}
+ const subtotal=items.reduce((sum,x)=>sum+Math.round(x.quantity*x.unit_price*100)/100,0);if(!Number.isFinite(discount)||discount<0||discount>subtotal){message.textContent="Discount must be zero or more and cannot exceed the subtotal.";return;}
+ const expiry=document.getElementById("adminQuoteExpiry").value||null,notes=document.getElementById("adminQuoteNotes").value.trim()||null;
+ button.disabled=true;button.textContent="Saving Draft...";message.textContent="Creating quotation...";
+ const {data,error}=await supabaseClient.rpc("mda_admin_create_quotation",{p_request_id:requestId,p_currency:currency,p_items:items,p_discount:discount,p_notes:notes,p_expiry_date:expiry});
+ if(error){message.textContent="Unable to create quotation: "+error.message;button.disabled=false;button.textContent="Save Quotation as Draft";return;}
+ const quotationId=typeof data==="string"?data:(data?.id||data?.quotation_id||data?.mda_admin_create_quotation||null);
+ message.textContent="Quotation saved as Draft."+(quotationId?" Reference: "+quotationId:" Please refresh the quotation list.");
+ this.reset();document.getElementById("adminQuoteItems").replaceChildren();addAdminQuoteItem();document.getElementById("adminQuoteDiscount").value="0";updateAdminQuotePreview();button.disabled=false;button.textContent="Save Quotation as Draft";
+ await loadAdminQuotations();
+});
+async function loadAdminQuotations(){
+ const list=document.getElementById("adminQuotationsList");if(!list)return;
+ if(!(await checkMdaAdmin())){list.textContent="Administrator access required.";return;}
+ list.textContent="Loading quotations...";
+ const {data:quotes,error}=await supabaseClient.from("quotations").select("id,quote_number,client_id,request_id,currency,subtotal,discount,total,deposit_required,balance_due,status,issue_date,expiry_date,notes,created_at").order("created_at",{ascending:false});
+ if(error){list.textContent="Unable to load quotations: "+error.message;return;}
+ const {data:clients}=await supabaseClient.from("profiles").select("id,full_name,client_number");
+ const {data:requests}=await supabaseClient.from("service_requests").select("id,service_name,service_category");
+ list.replaceChildren();if(!quotes?.length){list.textContent="No quotations have been created yet.";return;}
+ for(const q of quotes){const card=document.createElement("div");card.className="quote-card";const title=document.createElement("h4");title.textContent=(q.quote_number||"Quotation")+" — "+(q.status||"Unknown status");card.appendChild(title);
+ const client=(clients||[]).find(c=>c.id===q.client_id),request=(requests||[]).find(r=>r.id===q.request_id);
+ [["Client: ",client?.full_name||"Unknown"],["Service: ",request?.service_name||request?.service_category||"Service request"],["Total: ",mdaMoney(q.total,q.currency)],["Deposit (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance: ",mdaMoney(q.balance_due,q.currency)],["Expiry: ",q.expiry_date||"Not specified"],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
+ const actions=document.createElement("div");actions.className="quote-actions";
+ if(q.status==="Draft"){const issue=document.createElement("button");issue.type="button";issue.className="btn btn-blue";issue.textContent="Issue Quotation";issue.addEventListener("click",async()=>{issue.disabled=true;const {error}=await supabaseClient.rpc("mda_admin_issue_quotation",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to issue quotation: "+error.message);issue.disabled=false;return;}setMessage("adminQuotationMessage","Quotation issued successfully.");await loadAdminQuotations();});actions.appendChild(issue);}
+ if(q.status==="Accepted"){const invoiceButton=document.createElement("button");invoiceButton.type="button";invoiceButton.className="btn";invoiceButton.textContent="Create Invoice";invoiceButton.addEventListener("click",async()=>{invoiceButton.disabled=true;const {data,error}=await supabaseClient.rpc("mda_admin_create_invoice",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to create invoice: "+error.message);invoiceButton.disabled=false;return;}setMessage("adminQuotationMessage","Invoice created successfully."+(data?" Reference: "+(typeof data==="string"?data:JSON.stringify(data)):""));invoiceButton.textContent="Invoice Created";});actions.appendChild(invoiceButton);}
+ if(actions.children.length)card.appendChild(actions);list.appendChild(card);
+ }
+ setMessage("adminQuotationMessage","Quotation list loaded.");
+}
+async function loadClientQuotations(){
+ const list=document.getElementById("clientQuotationsList"),message=document.getElementById("clientQuotationsMessage");if(!list||!message)return;
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession(),user=sessionData?.session?.user;
+ if(sessionError||!user){list.textContent="Please log in again.";return;}
+ list.textContent="Loading your quotations...";message.textContent="";
+ const {data:quotes,error}=await supabaseClient.from("quotations").select("id,quote_number,request_id,currency,subtotal,discount,total,deposit_required,balance_due,status,issue_date,expiry_date,notes,created_at").eq("client_id",user.id).order("created_at",{ascending:false});
+ if(error){list.textContent="Unable to load your quotations: "+error.message;return;}
+ list.replaceChildren();if(!quotes?.length){list.textContent="No quotations have been issued to you yet.";return;}
+ const {data:requests}=await supabaseClient.from("service_requests").select("id,service_name,service_category").eq("client_id",user.id);
+ for(const q of quotes){const card=document.createElement("div");card.className="quote-card";const title=document.createElement("h4");title.textContent=(q.quote_number||"Quotation")+" — "+q.status;card.appendChild(title);
+ const request=(requests||[]).find(r=>r.id===q.request_id);
+ [["Service: ",request?.service_name||request?.service_category||"Service request"],["Issued: ",q.issue_date||"Not available"],["Expires: ",q.expiry_date||"Not specified"],["Subtotal: ",mdaMoney(q.subtotal,q.currency)],["Discount: ",mdaMoney(q.discount,q.currency)],["Total: ",mdaMoney(q.total,q.currency)],["Deposit required (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance due: ",mdaMoney(q.balance_due,q.currency)],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
+ const {data:items,error:itemError}=await supabaseClient.from("quotation_items").select("description,quantity,unit_price,line_total").eq("quotation_id",q.id);
+ if(itemError){const p=document.createElement("p");p.textContent="Unable to load quotation items: "+itemError.message;card.appendChild(p);}else{const heading=document.createElement("strong");heading.textContent="Items";card.appendChild(heading);(items||[]).forEach(item=>{const p=document.createElement("p");p.textContent=item.description+" — "+item.quantity+" × "+mdaMoney(item.unit_price,q.currency)+" = "+mdaMoney(item.line_total,q.currency);card.appendChild(p);});}
+ if(q.status==="Issued"){const actions=document.createElement("div");actions.className="quote-actions";[["Accept Quotation","Accepted"],["Reject Quotation","Rejected"]].forEach(([label,response])=>{const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=label;button.addEventListener("click",async()=>{if(!confirm("Are you sure you want to "+response.toLowerCase()+" this quotation?"))return;button.disabled=true;const {error}=await supabaseClient.rpc("mda_client_respond_to_quotation",{p_quotation_id:q.id,p_response:response});if(error){message.textContent="Unable to record your response: "+error.message;button.disabled=false;return;}message.textContent="Your response ("+response+") has been recorded.";await loadClientQuotations();await loadMyServiceRequests();});actions.appendChild(button);});card.appendChild(actions);}
+ list.appendChild(card);
+ }
+}
+window.loadAdminQuotations=loadAdminQuotations;window.loadClientQuotations=loadClientQuotations;
 
 // ---------------- MDA DOCUMENT MANAGEMENT ----------------
 let mdaAdminRequestsCache=[];
