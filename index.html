@@ -763,74 +763,8 @@ footer a {
 
 <!-- MDA ADMINISTRATION DASHBOARD -->
 
-<div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
-
-  <h2 style="color:#092957;">MDA Administration Dashboard</h2>
-
-  <p id="adminWelcome"></p>
-
-  <div class="service-grid">
-
-    <div class="service-card">
-      <h3>Total Clients</h3>
-      <h2 id="adminTotalClients">0</h2>
-    </div>
-
-    <div class="service-card">
-
-<!-- CLIENT PORTAL -->
-
-<section class="portal" id="portal">
-
-  <h2 class="section-title">MDA Client Portal</h2>
-  <p>Welcome to Motion Digital & Accounts Services.</p>
-  <p>Create an account or log in to access your personal client dashboard.</p>
-
-  <div class="portal-actions">
-    <button class="btn" type="button" onclick="showPortalForm('register')">Create Account</button>
-    <button class="btn" type="button" onclick="showPortalForm('login')">Client Login</button>
-  </div>
-
-  <!-- REGISTRATION -->
-
-  <div class="portal-box" id="registerBox">
-    <h3>Create Your Client Account</h3>
-
-    <form id="registerForm">
-      <input id="regName" type="text" placeholder="Full Name" required>
-      <input id="regEmail" type="email" placeholder="Email Address" required>
-      <input id="regPhone" type="tel" placeholder="Phone Number" required>
-      <input id="regWhatsapp" type="tel" placeholder="WhatsApp Number">
-      <input id="regCountry" type="text" placeholder="Country" value="Zimbabwe" required>
-      <input id="regAddress" type="text" placeholder="Address">
-      <input id="regPassword" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
-      <input id="regConfirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
-
-      <button class="btn" type="submit">Register</button>
-    </form>
-
-    <p class="portal-message" id="registerMessage"></p>
-  </div>
-
-  <!-- LOGIN -->
-
-  <div class="portal-box" id="loginBox">
-    <h3>Client Login</h3>
-
-    <form id="loginForm">
-      <input id="loginEmail" type="email" placeholder="Email Address" required>
-      <input id="loginPassword" type="password" placeholder="Password" required>
-
-      <button class="btn" type="submit">Log In</button>
-    </form>
-
-    <p class="portal-message" id="loginMessage"></p>
-
-    <p><a href="#" onclick="showPortalForm('reset'); return false;">Forgot Password?</a></p>
-  </div>
-
-  <!-- PASSWORD RESET -->
-
+<div class="portal-box" id="adminDashboardBox" 
+  
   <div class="portal-box" id="resetBox">
     <h3>Reset Your Password</h3>
 
@@ -920,6 +854,148 @@ footer a {
   </div>
 
   <!-- MDA ADMIN DASHBOARD -->
+
+  <div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
+
+    <h2 style="color:#092957;">MDA Administration Dashboard</h2>
+
+<!-- CLIENT PORTAL -->
+
+<section class="portal" id="portal">
+
+  <h2 class="section-title">MDA Client Portal</h2>
+  <p>Welcome to Motion Digital & Accounts Services.</p>
+  <p>Create an account or log in to access your personal client dashboard.</p>
+
+  <div class="portal-actions">
+    <button class="btn" type="button" onclick="showPortalForm('register')">Create Account</button>
+    <button class="btn" type="button" onclick="showPortalForm('login')">Client Login</button>
+  </div>
+
+  <!-- REGISTRATION -->
+
+  <div class="portal-box" id="registerBox">
+    <h3>Create Your Client Account</h3>
+
+    <form id="registerForm">
+      <input id="regName" type="text" placeholder="Full Name" required>
+      <input id="regEmail" type="email" placeholder="Email Address" required>
+      <input id="regPhone" type="tel" placeholder="Phone Number" required>
+      <input id="regWhatsapp" type="tel" placeholder="WhatsApp Number">
+      <input id="regCountry" type="text" placeholder="Country" value="Zimbabwe" required>
+      <input id="regAddress" type="text" placeholder="Address">
+      <input id="regPassword" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
+      <input id="regConfirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
+
+      <button class="btn" type="submit">Register</button>
+    </form>
+
+    <p class="portal-message" id="registerMessage"></p>
+  </div>
+
+  <!-- LOGIN -->
+
+  <div class="portal-box" id="loginBox">
+    <h3>Client Login</h3>
+
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="Email Address" required>
+      <input id="loginPassword" type="password" placeholder="Password" required>
+
+      <button class="btn" type="submit">Log In</button>
+    </form>
+
+    <p class="portal-message" id="loginMessage"></p>
+
+    <p><a href="#" onclick="showPortalForm('reset'); return false;">Forgot Password?</a></p>
+  </div>
+
+  <!-- PASSWORD RESET -->
+
+  <div class="portal-box" id="resetBox">
+    <h3>Reset Your Password</h3>
+
+    <form id="resetForm">
+      <input id="resetEmail" type="email" placeholder="Registered Email Address" required>
+      <button class="btn" type="submit">Send Reset Link</button>
+    </form>
+
+    <p class="portal-message" id="resetMessage"></p>
+  </div>
+
+  <!-- CLIENT DASHBOARD -->
+
+  <div class="portal-box" id="dashboardBox">
+
+    <h3>Welcome to Your Client Dashboard</h3>
+
+    <p id="clientWelcome"></p>
+
+    <p>Your MDA Client Number:</p>
+    <h2 id="clientNumber">Loading...</h2>
+    <p id="clientEmail"></p>
+
+    <hr>
+
+    <h3>My Profile</h3>
+    <p>View and update your personal information below.</p>
+
+    <form id="profileForm">
+
+      <label>Full Name</label>
+      <input id="profileName" type="text" required>
+
+      <label>Email Address</label>
+      <input id="profileEmail" type="email" readonly>
+
+      <label>Phone Number</label>
+      <input id="profilePhone" type="tel" required>
+
+      <label>WhatsApp Number</label>
+      <input id="profileWhatsapp" type="tel">
+
+      <label>Country</label>
+      <input id="profileCountry" type="text">
+
+      <label>Address</label>
+      <input id="profileAddress" type="text">
+
+      <button class="btn" type="submit">Save Profile Changes</button>
+
+    </form>
+
+    <p class="portal-message" id="profileMessage"></p>
+
+    <hr>
+
+    <h3>My Service Requests</h3>
+    <p>Submit new requests and track the progress of your existing requests.</p>
+
+    <button class="btn btn-blue" type="button"
+      onclick="showPortalForm('serviceRequests')">
+      Submit New Service Request
+    </button>
+
+    <button class="btn" type="button"
+      onclick="loadMyServiceRequests()">
+      Refresh My Requests
+    </button>
+
+    <div id="myRequestsList">
+      <p>Your submitted requests will appear here.</p>
+    </div>
+
+    <p class="portal-message" id="historyMessage"></p>
+
+    <hr>
+
+    <button class="btn" type="button" onclick="logoutClient()">
+      Log Out
+    </button>
+
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
 
   <div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
 
