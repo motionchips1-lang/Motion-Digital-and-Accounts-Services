@@ -27,7 +27,7 @@ section{padding:55px 6%}.section-title{text-align:center;color:var(--navy);font-
 #serviceRequestsBox{background:#fff;color:#17243a}#serviceRequestsBox h3,#serviceRequestsBox label,#serviceRequestsBox p{color:#17243a}
 #adminDashboardBox{max-width:1100px}#adminDashboardBox .service-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}#adminDashboardBox .service-card h2{color:#092957;font-size:32px;font-weight:800}
 #adminClientsList,#adminRequestsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:15px}
-.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
+.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
 .contact{background:var(--light);text-align:center}.contact a{color:var(--blue);font-weight:bold;text-decoration:none}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;max-width:850px;margin:25px auto}.contact-item{background:white;padding:18px;border-radius:9px}
 footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-size:13px}footer a{color:var(--gold)}.float-wa{position:fixed;bottom:18px;right:18px;background:#168b50;color:white;padding:13px 17px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #555;z-index:10}
 @media(max-width:600px){header{justify-content:center;text-align:center}nav{justify-content:center;gap:12px}.hero{padding:60px 17px}section{padding:42px 5%}.section-title{font-size:26px}.portal-box{padding:18px}#adminDashboardBox{width:calc(100% - 20px)}}
@@ -80,6 +80,7 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <button class="btn" id="saveAdminQuotationButton" type="submit">Save Quotation as Draft</button>
 </form><p class="portal-message" id="adminQuotationMessage" aria-live="polite"></p>
 <h4>Existing Quotations</h4><button class="btn btn-blue" type="button" onclick="loadAdminQuotations()">Refresh Quotations</button><div id="adminQuotationsList"></div>
+<hr><h3>Invoice Management &amp; Payment Verification</h3><p>View all invoices, monitor outstanding balances, and review client payment submissions. Only verified payments update invoice balances.</p><button class="btn btn-blue" type="button" onclick="loadAdminInvoices()">Refresh Invoices &amp; Payments</button><p class="portal-message" id="adminInvoiceMessage" aria-live="polite"></p><div id="adminInvoicesList"><p>Invoice records will appear here.</p></div>
 <hr><h3>Client Document Management</h3>
 <p>Upload client files against an existing service request. Completed deliverables must be linked to the relevant invoice.</p>
 <form id="adminDocumentForm">
@@ -124,7 +125,7 @@ function showPortalForm(formName){
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
  if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();}
- if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();}
+ if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();}
 }
 window.showPortalForm=showPortalForm;
 function setMessage(id,text){const el=document.getElementById(id);if(el)el.textContent=text;}
@@ -223,7 +224,7 @@ async function loadAdminDashboard(){
   card.append(label,select,save);requestsList.appendChild(card);
  });
  message.textContent="Dashboard loaded successfully.";
- await loadAdminQuotationRequests();await loadAdminQuotations();
+ await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();
 }
 
 // ---------------- MDA QUOTATION MANAGEMENT ----------------
@@ -295,11 +296,84 @@ async function loadAdminQuotations(){
  [["Client: ",client?.full_name||"Unknown"],["Service: ",request?.service_name||request?.service_category||"Service request"],["Total: ",mdaMoney(q.total,q.currency)],["Deposit (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance: ",mdaMoney(q.balance_due,q.currency)],["Expiry: ",q.expiry_date||"Not specified"],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
  const actions=document.createElement("div");actions.className="quote-actions";
  if(q.status==="Draft"){const issue=document.createElement("button");issue.type="button";issue.className="btn btn-blue";issue.textContent="Issue Quotation";issue.addEventListener("click",async()=>{issue.disabled=true;const {error}=await supabaseClient.rpc("mda_admin_issue_quotation",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to issue quotation: "+error.message);issue.disabled=false;return;}setMessage("adminQuotationMessage","Quotation issued successfully.");await loadAdminQuotations();});actions.appendChild(issue);}
- if(q.status==="Accepted"){const invoiceButton=document.createElement("button");invoiceButton.type="button";invoiceButton.className="btn";invoiceButton.textContent="Create Invoice";invoiceButton.addEventListener("click",async()=>{invoiceButton.disabled=true;const {data,error}=await supabaseClient.rpc("mda_admin_create_invoice",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to create invoice: "+error.message);invoiceButton.disabled=false;return;}setMessage("adminQuotationMessage","Invoice created successfully."+(data?" Reference: "+(typeof data==="string"?data:JSON.stringify(data)):""));invoiceButton.textContent="Invoice Created";});actions.appendChild(invoiceButton);}
+ if(q.status==="Accepted"){const invoiceButton=document.createElement("button");invoiceButton.type="button";invoiceButton.className="btn";invoiceButton.textContent="Create Invoice";invoiceButton.addEventListener("click",async()=>{invoiceButton.disabled=true;invoiceButton.textContent="Creating...";const {data,error}=await supabaseClient.rpc("mda_admin_create_invoice",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to create invoice: "+error.message);invoiceButton.disabled=false;invoiceButton.textContent="Create Invoice";return;}setMessage("adminQuotationMessage","Invoice created successfully."+(data?" Reference: "+(typeof data==="string"?data:JSON.stringify(data)):""));invoiceButton.textContent="Invoice Created";await loadAdminInvoices();});actions.appendChild(invoiceButton);}
  if(actions.children.length)card.appendChild(actions);list.appendChild(card);
  }
  setMessage("adminQuotationMessage","Quotation list loaded.");
 }
+// ---------------- MDA INVOICE & PAYMENT MANAGEMENT ----------------
+async function loadAdminInvoices(){
+ const list=document.getElementById("adminInvoicesList");
+ const message=document.getElementById("adminInvoiceMessage");
+ if(!list)return;
+ if(!(await checkMdaAdmin())){list.textContent="Administrator access required.";if(message)message.textContent="";return;}
+ list.textContent="Loading invoices and payment records...";if(message)message.textContent="";
+ const [invoiceResult,paymentResult,clientResult,quoteResult]=await Promise.all([
+  supabaseClient.from("invoices").select("id,invoice_number,client_id,quotation_id,currency,subtotal,discount,total,status,issue_date,due_date,created_at").order("created_at",{ascending:false}),
+  supabaseClient.from("payments").select("id,invoice_id,client_id,amount,currency,payment_method,payment_reference,status,verified_by,verified_at,created_at").order("created_at",{ascending:false}),
+  supabaseClient.from("profiles").select("id,full_name,client_number"),
+  supabaseClient.from("quotations").select("id,deposit_required,request_id")
+ ]);
+ if(invoiceResult.error){list.textContent="Unable to load invoices: "+invoiceResult.error.message;return;}
+ if(paymentResult.error){list.textContent="Unable to load payment records: "+paymentResult.error.message;return;}
+ if(clientResult.error){list.textContent="Unable to load client details: "+clientResult.error.message;return;}
+ if(quoteResult.error){list.textContent="Unable to load quotation details: "+quoteResult.error.message;return;}
+ const invoices=invoiceResult.data||[],payments=paymentResult.data||[],clients=clientResult.data||[],quotes=quoteResult.data||[];
+ list.replaceChildren();
+ if(!invoices.length){list.textContent="No invoices have been created yet. Create an invoice from an accepted quotation.";if(message)message.textContent="Invoice list loaded.";return;}
+ for(const inv of invoices){
+  const card=document.createElement("article");card.className="invoice-card";
+  const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
+  const client=clients.find(c=>c.id===inv.client_id),quote=quotes.find(q=>q.id===inv.quotation_id);
+  const invoicePayments=payments.filter(p=>p.invoice_id===inv.id);
+  const verified=invoicePayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const pending=invoicePayments.filter(p=>p.status==="Pending Verification").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const outstanding=Math.max(0,Number(inv.total||0)-verified);
+  const fields=[
+   ["Client: ",(client?.full_name||"Unknown client")+(client?.client_number?" ("+client.client_number+")":"")],
+   ["Issue date: ",inv.issue_date||"Not available"],
+   ["Due date: ",inv.due_date||"Not specified"],
+   ["Subtotal: ",mdaMoney(inv.subtotal,inv.currency)],
+   ["Discount: ",mdaMoney(inv.discount,inv.currency)],
+   ["Invoice total: ",mdaMoney(inv.total,inv.currency)],
+   ["Deposit required: ",quote?mdaMoney(quote.deposit_required,inv.currency):"Not available"],
+   ["Verified payments: ",mdaMoney(verified,inv.currency)],
+   ["Pending verification: ",mdaMoney(pending,inv.currency)],
+   ["Outstanding balance: ",mdaMoney(outstanding,inv.currency)]
+  ];
+  fields.forEach(([label,value])=>{const p=document.createElement("p");p.textContent=label+value;card.appendChild(p);});
+  const summary=document.createElement("div");summary.className="invoice-summary";
+  const summaryText=document.createElement("strong");summaryText.textContent="Payment status: "+(inv.status||"Unknown")+(pending>0?" • Payments awaiting review":"");summary.appendChild(summaryText);card.appendChild(summary);
+  const paymentHeading=document.createElement("h5");paymentHeading.textContent="Payment records ("+invoicePayments.length+")";card.appendChild(paymentHeading);
+  if(!invoicePayments.length){const empty=document.createElement("p");empty.textContent="No payment submissions have been recorded for this invoice.";card.appendChild(empty);}
+  for(const payment of invoicePayments){
+   const entry=document.createElement("div");entry.className="payment-entry";
+   const p1=document.createElement("p");p1.textContent="Amount: "+mdaMoney(payment.amount,payment.currency||inv.currency)+" | Status: "+(payment.status||"Unknown");entry.appendChild(p1);
+   const p2=document.createElement("p");p2.textContent="Method: "+(payment.payment_method||"Not specified")+" | Reference: "+(payment.payment_reference||"Not supplied");entry.appendChild(p2);
+   const p3=document.createElement("p");p3.textContent="Submitted: "+(payment.created_at?new Date(payment.created_at).toLocaleString():"Unknown")+(payment.verified_at?" | Reviewed: "+new Date(payment.verified_at).toLocaleString():"");entry.appendChild(p3);
+   if(payment.status==="Pending Verification"){
+    const actions=document.createElement("div");actions.className="invoice-actions";
+    [["Verify Payment","Verified"],["Reject Payment","Rejected"]].forEach(([label,decision])=>{
+     const button=document.createElement("button");button.type="button";button.className=decision==="Verified"?"btn btn-blue":"btn";button.textContent=label;
+     button.addEventListener("click",async()=>{
+      if(!confirm("Are you sure you want to "+decision.toLowerCase()+" this payment?"))return;
+      button.disabled=true;button.textContent="Saving...";
+      const {error}=await supabaseClient.rpc("mda_admin_review_payment",{p_payment_id:payment.id,p_decision:decision});
+      if(error){if(message)message.textContent="Unable to "+decision.toLowerCase()+" payment: "+error.message;button.disabled=false;button.textContent=label;return;}
+      if(message)message.textContent="Payment "+decision.toLowerCase()+" successfully. Invoice balances and status have been refreshed.";
+      await loadAdminInvoices();
+     });actions.appendChild(button);
+    });
+    entry.appendChild(actions);
+   }
+   card.appendChild(entry);
+  }
+  list.appendChild(card);
+ }
+ if(message)message.textContent="Loaded "+invoices.length+" invoice(s) and "+payments.length+" payment record(s).";
+}
+window.loadAdminInvoices=loadAdminInvoices;
+
 async function loadClientQuotations(){
  const list=document.getElementById("clientQuotationsList"),message=document.getElementById("clientQuotationsMessage");if(!list||!message)return;
  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession(),user=sessionData?.session?.user;
