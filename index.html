@@ -799,6 +799,123 @@ Create Account
   <h3>Service Request Management</h3>
   <div id="adminRequestsList"></div>
 
+
+<!-- CLIENT DASHBOARD -->
+
+<div class="portal-box" id="dashboardBox">
+
+  <h3>Welcome to Your Client Dashboard</h3>
+
+  <p id="clientWelcome"></p>
+
+  <p>Your MDA Client Number:</p>
+  <h2 id="clientNumber">Loading...</h2>
+  <p id="clientEmail"></p>
+
+  <hr>
+
+  <h3>My Profile</h3>
+  <p>View and update your personal information below.</p>
+
+  <form id="profileForm">
+
+    <label>Full Name</label>
+    <input id="profileName" type="text" required>
+
+    <label>Email Address</label>
+    <input id="profileEmail" type="email" readonly>
+
+    <label>Phone Number</label>
+    <input id="profilePhone" type="tel" required>
+
+    <label>WhatsApp Number</label>
+    <input id="profileWhatsapp" type="tel">
+
+    <label>Country</label>
+    <input id="profileCountry" type="text">
+
+    <label>Address</label>
+    <input id="profileAddress" type="text">
+
+    <button class="btn" type="submit">Save Profile Changes</button>
+
+  </form>
+
+  <p class="portal-message" id="profileMessage"></p>
+
+  <hr>
+
+  <h3>My Service Requests</h3>
+  <p>Submit new requests and track the progress of your existing requests.</p>
+
+  <button class="btn btn-blue" type="button"
+    onclick="showPortalForm('serviceRequests')">
+    Submit New Service Request
+  </button>
+
+  <button class="btn" type="button"
+    onclick="loadMyServiceRequests()">
+    Refresh My Requests
+  </button>
+
+  <div id="myRequestsList">
+    <p>Your submitted requests will appear here.</p>
+  </div>
+
+  <p class="portal-message" id="historyMessage"></p>
+
+  <hr>
+
+  <button class="btn" type="button" onclick="logoutClient()">
+    Log Out
+  </button>
+
+</div>
+
+<!-- MDA ADMINISTRATION DASHBOARD -->
+
+<div class="portal-box" id="adminDashboardBox" style="max-width:1000px;">
+
+  <h2 style="color:#092957;">MDA Administration Dashboard</h2>
+
+  <p id="adminWelcome"></p>
+
+  <div class="service-grid">
+
+    <div class="service-card">
+      <h3>Total Clients</h3>
+      <h2 id="adminTotalClients">0</h2>
+    </div>
+
+    <div class="service-card">
+      <h3>Total Requests</h3>
+      <h2 id="adminTotalRequests">0</h2>
+    </div>
+
+    <div class="service-card">
+      <h3>Pending Requests</h3>
+      <h2 id="adminPendingRequests">0</h2>
+    </div>
+
+  </div>
+
+  <hr>
+
+  <h3>Registered Clients</h3>
+
+  <button class="btn btn-blue" type="button"
+    onclick="loadAdminDashboard()">
+    Refresh Dashboard
+  </button>
+
+  <div id="adminClientsList"></div>
+
+  <hr>
+
+  <h3>Service Request Management</h3>
+
+  <div id="adminRequestsList"></div>
+
   <p id="adminMessage" class="portal-message"></p>
 
   <button class="btn" type="button" onclick="logoutClient()">
@@ -806,68 +923,56 @@ Create Account
   </button>
 
 </div>
-  <!-- SERVICE REQUESTS -->
-<hr>
-<h3>My Request History</h3>
-<p>Track the progress of your submitted service requests.</p>
 
-<button class="btn btn-blue" type="button"
-  onclick="loadMyServiceRequests()">
-  Refresh My Requests
-</button>
+<!-- SERVICE REQUEST FORM -->
 
-<div id="myRequestsList">
-  <p>Your submitted requests will appear here.</p>
+<div class="portal-box" id="serviceRequestsBox">
+
+  <h3>Submit a Service Request</h3>
+
+  <form id="serviceRequestForm">
+
+    <label>Service Category</label>
+
+    <select id="requestCategory" required>
+      <option value="">Select Category</option>
+      <option value="Accounting Services">Accounting Services</option>
+      <option value="Tax Services">Tax Services</option>
+      <option value="Business Registration">Business Registration</option>
+      <option value="Business Consultancy">Business Consultancy</option>
+      <option value="Auditing Services">Auditing Services</option>
+      <option value="Other Services">Other Services</option>
+    </select>
+
+    <label>Service Required</label>
+
+    <input id="requestService" type="text"
+      placeholder="Enter the service you need" required>
+
+    <label>Describe Your Requirements</label>
+
+    <textarea id="requestDescription" required
+      placeholder="Explain what you need..." rows="4"></textarea>
+
+    <label>Preferred Currency</label>
+
+    <select id="requestCurrency" required>
+      <option value="USD">USD</option>
+      <option value="ZWG">ZWG</option>
+    </select>
+
+    <button class="btn" type="submit">Submit Request</button>
+
+  </form>
+
+  <p class="portal-message" id="requestMessage"></p>
+
+  <button class="btn" type="button"
+    onclick="showPortalForm('dashboard')">
+    Back to Dashboard
+  </button>
+
 </div>
-
-<p class="portal-message" id="historyMessage"></p>
-  <div class="portal-box" id="serviceRequestsBox">
-
-    <h3>Submit a Service Request</h3>
-
-    <form id="serviceRequestForm">
-
-      <label>Service Category</label>
-
-      <select id="requestCategory" required>
-        <option value="">Select Category</option>
-        <option value="Accounting Services">Accounting Services</option>
-        <option value="Tax Services">Tax Services</option>
-        <option value="Business Registration">Business Registration</option>
-        <option value="Business Consultancy">Business Consultancy</option>
-        <option value="Auditing Services">Auditing Services</option>
-        <option value="Other Services">Other Services</option>
-      </select>
-
-      <label>Service Required</label>
-
-      <input id="requestService" type="text"
-        placeholder="Enter the service you need" required>
-
-      <label>Describe Your Requirements</label>
-
-      <textarea id="requestDescription" required
-        placeholder="Explain what you need..." rows="4"></textarea>
-
-      <label>Preferred Currency</label>
-
-      <select id="requestCurrency" required>
-        <option value="USD">USD</option>
-        <option value="ZWG">ZWG</option>
-      </select>
-
-      <button class="btn" type="submit">Submit Request</button>
-
-    </form>
-
-    <p class="portal-message" id="requestMessage"></p>
-
-    <button class="btn" type="button"
-      onclick="showPortalForm('dashboard')">
-      Back to Dashboard
-    </button>
-
-  </div>
 
 </section>
 
@@ -983,41 +1088,59 @@ const MDA_SITE_URL =
 // SHOW AND HIDE PORTAL SECTIONS
 
 function showPortalForm(formName) {
+
   const boxes = [
     "registerBox",
     "loginBox",
     "resetBox",
     "dashboardBox",
+    "adminDashboardBox",
     "serviceRequestsBox"
   ];
 
   boxes.forEach(function(id) {
+
     const box = document.getElementById(id);
+
     if (box) {
       box.style.display = "none";
     }
+
   });
 
   const sectionMap = {
+
     register: "registerBox",
     login: "loginBox",
     reset: "resetBox",
     dashboard: "dashboardBox",
+    adminDashboard: "adminDashboardBox",
     serviceRequests: "serviceRequestsBox"
+
   };
 
   const selectedId = sectionMap[formName];
+
   const selected = selectedId
     ? document.getElementById(selectedId)
     : null;
 
   if (selected) {
+
     selected.style.display = "block";
+
   } else {
+
     console.error("Portal section not found:", formName);
+    return;
+
   }
 
   if (formName === "serviceRequests") {
+    loadMyServiceRequests();
+  }
+
+  if (formName === "dashboard") {
     loadMyServiceRequests();
   }
 }
