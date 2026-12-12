@@ -59,6 +59,7 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <label for="regName">Full Name</label><input id="regName" type="text" autocomplete="name" required><label for="regEmail">Email Address</label><input id="regEmail" type="email" autocomplete="email" required><label for="regPhone">Phone Number</label><input id="regPhone" type="tel" autocomplete="tel" required><label for="regWhatsapp">WhatsApp Number</label><input id="regWhatsapp" type="tel"><label for="regCountry">Country</label><input id="regCountry" type="text" value="Zimbabwe" required><label for="regAddress">Address</label><input id="regAddress" type="text"><label for="regPassword">Create Password</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" required><label for="regConfirmPassword">Confirm Password</label><input id="regConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn" type="submit">Register</button></form><p class="portal-message" id="registerMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Already registered? Log In</button></div>
 <div class="portal-box" id="loginBox"><h3>Client Login</h3><form id="loginForm"><label for="loginEmail">Email Address</label><input id="loginEmail" type="email" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button class="btn" type="submit">Log In</button></form><p class="portal-message" id="loginMessage" aria-live="polite"></p><p><a href="#" onclick="showPortalForm('reset');return false;">Forgot Password?</a></p></div>
 <div class="portal-box" id="resetBox"><h3>Reset Your Password</h3><form id="resetForm"><label for="resetEmail">Registered Email Address</label><input id="resetEmail" type="email" autocomplete="email" required><button class="btn" type="submit">Send Reset Link</button></form><p class="portal-message" id="resetMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Back to Login</button></div>
+<div class="portal-box" id="newPasswordBox"><h3>Choose a New Password</h3><p>Enter your new password below, then confirm it to complete your password reset.</p><form id="newPasswordForm"><label for="newPassword">New Password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><label for="confirmNewPassword">Confirm New Password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn" id="saveNewPasswordButton" type="submit">Save New Password</button></form><p class="portal-message" id="newPasswordMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Back to Login</button></div>
 <div class="portal-box" id="dashboardBox"><h3>Welcome to Your Client Dashboard</h3><p id="clientWelcome"></p><p>Your MDA Client Number:</p><h2 id="clientNumber">Loading...</h2><p id="clientEmail"></p><hr><h3>My Profile</h3><p>View and update your personal information below.</p>
 <form id="profileForm"><label for="profileName">Full Name</label><input id="profileName" type="text" required><label for="profileEmail">Email Address</label><input id="profileEmail" type="email" readonly><label for="profilePhone">Phone Number</label><input id="profilePhone" type="tel" required><label for="profileWhatsapp">WhatsApp Number</label><input id="profileWhatsapp" type="tel"><label for="profileCountry">Country</label><input id="profileCountry" type="text"><label for="profileAddress">Address</label><input id="profileAddress" type="text"><button class="btn" type="submit">Save Profile Changes</button></form><p class="portal-message" id="profileMessage" aria-live="polite"></p>
 <hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p>
@@ -119,8 +120,8 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHA
 const MDA_SITE_URL="https://motionchips1-lang.github.io/Motion-Digital-and-Accounts-Services/";
 
 function showPortalForm(formName){
- const map={register:"registerBox",login:"loginBox",reset:"resetBox",dashboard:"dashboardBox",adminDashboard:"adminDashboardBox",serviceRequests:"serviceRequestsBox"};
- ["registerBox","loginBox","resetBox","dashboardBox","adminDashboardBox","serviceRequestsBox"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+ const map={register:"registerBox",login:"loginBox",reset:"resetBox",newPassword:"newPasswordBox",dashboard:"dashboardBox",adminDashboard:"adminDashboardBox",serviceRequests:"serviceRequestsBox"};
+ ["registerBox","loginBox","resetBox","newPasswordBox","dashboardBox","adminDashboardBox","serviceRequestsBox"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
  const selected=document.getElementById(map[formName]||"");
  if(!selected){console.error("Portal section not found:",formName);return;}
  selected.style.display="block";
@@ -165,6 +166,32 @@ document.getElementById("resetForm").addEventListener("submit",async function(e)
  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:MDA_SITE_URL});
  if(error){message.textContent=error.message;return;}
  message.textContent="If the account exists, a password reset email will be sent. Please check your inbox.";
+});
+
+let mdaPasswordRecoveryMode = (() => {
+ const hashParams = new URLSearchParams(window.location.hash.replace(/^#/,""));
+ const queryParams = new URLSearchParams(window.location.search);
+ return hashParams.get("type") === "recovery" || queryParams.get("type") === "recovery";
+})();
+
+document.getElementById("newPasswordForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const message=document.getElementById("newPasswordMessage");
+ const button=document.getElementById("saveNewPasswordButton");
+ const password=document.getElementById("newPassword").value;
+ const confirmation=document.getElementById("confirmNewPassword").value;
+ if(password.length<8){message.textContent="Your password must contain at least 8 characters.";return;}
+ if(password!==confirmation){message.textContent="Your passwords do not match. Please try again.";return;}
+ button.disabled=true;button.textContent="Saving password...";message.textContent="Updating your password...";
+ const {error}=await supabaseClient.auth.updateUser({password});
+ button.disabled=false;button.textContent="Save New Password";
+ if(error){message.textContent="Unable to update your password: "+error.message;console.error("Password update failed:",error);return;}
+ this.reset();
+ mdaPasswordRecoveryMode=false;
+ try{await supabaseClient.auth.signOut();}catch(signOutError){console.warn("Password changed, but sign-out could not be completed:",signOutError);}
+ if(window.history&&window.history.replaceState){window.history.replaceState({},document.title,window.location.pathname);}
+ showPortalForm("login");
+ setMessage("loginMessage","Your password has been changed successfully. Please log in using your new password.");
 });
 
 document.getElementById("serviceRequestForm").addEventListener("submit",async function(e){
@@ -611,16 +638,27 @@ async function loadClientDashboard(user){
 
 async function logoutClient(){
  const {error}=await supabaseClient.auth.signOut();if(error){alert(error.message);return;}
- ["dashboardBox","adminDashboardBox","serviceRequestsBox","registerBox","resetBox"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+ ["dashboardBox","adminDashboardBox","serviceRequestsBox","registerBox","resetBox","newPasswordBox"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
  document.getElementById("loginForm").reset();document.getElementById("loginPassword").value="";
  showPortalForm("login");setMessage("loginMessage","You have logged out successfully.");
 }
 window.logoutClient=logoutClient;window.loadMyServiceRequests=loadMyServiceRequests;window.loadAdminDashboard=loadAdminDashboard;
 
 async function checkExistingClientSession(){
+ if(mdaPasswordRecoveryMode){showPortalForm("newPassword");return;}
  const {data,error}=await supabaseClient.auth.getSession();if(error){console.error("Could not check existing session:",error);return;}
  if(data.session?.user)await loadClientDashboard(data.session.user);
 }
+
+// Supabase emits PASSWORD_RECOVERY when the user follows a password-reset link.
+// Show the new-password form instead of routing the recovery session to the dashboard.
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  mdaPasswordRecoveryMode=true;
+  setTimeout(()=>showPortalForm("newPassword"),0);
+ }
+});
+if(mdaPasswordRecoveryMode){showPortalForm("newPassword");}
 checkExistingClientSession();
 </script>
 </body>
