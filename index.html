@@ -716,9 +716,11 @@ async function downloadMdaInvoicePDF(invoiceId) {
         const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
         const logo = await mdaPdfLogo();
 
-        if (logo) doc.addImage(logo, "PNG", 14, 4, 30, 30);
         mdaPdfHeader(doc, "Invoice", invoice.invoice_number);
 
+if (logo) {
+    doc.addImage(logo, "PNG", 14, 9, 38, 24);
+}
         let y = 73;
         doc.setFontSize(10);
         doc.setTextColor(23, 36, 58);
