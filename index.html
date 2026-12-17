@@ -122,6 +122,23 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <p class="portal-message" id="reportsMessage" aria-live="polite"></p>
 <div id="reportsKpis" class="service-grid"></div>
 <div id="reportsCharts"></div>
+  <hr>
+<h3>Financial Statements</h3>
+<p>Uses the Currency and Period selected above. Revenue is invoices issued, and cash is verified payments. Record business costs and owner transactions below so the statements are complete.</p>
+<form id="statementEntryForm">
+<label for="stDate">Date</label><input id="stDate" type="date" required>
+<label for="stKind">Entry type</label><select id="stKind" required><option value="Expense">Expense (business cost)</option><option value="Asset Purchase">Asset Purchase (equipment)</option><option value="Owner Capital">Owner Capital (money put in)</option><option value="Owner Drawings">Owner Drawings (money taken out)</option><option value="Loan Received">Loan Received</option><option value="Loan Repayment">Loan Repayment</option></select>
+<label for="stCategory">Category (for expenses)</label><input id="stCategory" type="text" list="stCategories" maxlength="60" placeholder="e.g. Internet & airtime">
+<datalist id="stCategories"><option value="Rent"><option value="Salaries & wages"><option value="Internet & airtime"><option value="Transport"><option value="Software & subscriptions"><option value="Marketing"><option value="Utilities"><option value="Stationery"><option value="Bank charges"><option value="Other"></datalist>
+<label for="stDesc">Description (optional)</label><input id="stDesc" type="text" maxlength="200">
+<label for="stAmount">Amount</label><input id="stAmount" type="number" min="0.01" step="0.01" required>
+<label for="stCurrency">Currency</label><select id="stCurrency"><option value="USD">USD</option><option value="ZWG">ZWG</option></select>
+<button class="btn" type="submit">Save Entry</button>
+</form>
+<p class="portal-message" id="statementsMessage" aria-live="polite"></p>
+<div id="statementsHost" class="rpt-grid"></div>
+<h4>Recent entries</h4>
+<div id="entriesList"></div>
   <p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
 <div class="portal-box" id="serviceRequestsBox"><h3>Submit a Service Request</h3><form id="serviceRequestForm"><label for="requestCategory">Service Category</label><select id="requestCategory" required><option value="">Select Category</option><option value="Accounting & Finance">Accounting &amp; Finance</option><option value="Business Support">Business Support</option><option value="CV & Career Services">CV &amp; Career Services</option><option value="Digital Services">Digital Services</option><option value="Research & Academic Support">Research &amp; Academic Support</option><option value="Document Services">Document Services</option><option value="Payroll Services">Payroll Services</option><option value="HR & Administration Services">HR &amp; Administration Services</option><option value="Business & Financial Consultancy">Business &amp; Financial Consultancy</option></select><label for="requestService">Service Required</label><select id="requestService" required disabled><option value="">First select a service category</option></select><label for="requestDescription">Describe Your Requirements</label><textarea id="requestDescription" rows="4" placeholder="Explain what you need..." required></textarea><label for="requestCurrency">Preferred Currency</label><select id="requestCurrency" required><option value="USD">USD</option><option value="ZWG">ZWG</option></select><button class="btn" type="submit">Submit Request</button></form><p class="portal-message" id="requestMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('dashboard')">Back to Dashboard</button></div>
 </section>
@@ -1516,6 +1533,149 @@ function renderFinancialReports(){
   data:{labels:["Issued","Accepted","Rejected","Awaiting"],datasets:[{data:[issued.length,accepted.length,rejected.length,awaiting],backgroundColor:["#0755D8","#168b50","#c0392b","#F5BD28"],borderRadius:6,maxBarThickness:60}]},
   options:{...base,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid}}}}));
 }
+// ---------------- MDA FINANCIAL STATEMENTS ----------------
+let mdaStData=null;
+(function(){
+ if(document.getElementById("mdaStStyles"))return;
+ const s=document.createElement("style");s.id="mdaStStyles";
+ s.textContent=".st-table{width:100%;border-collapse:collapse;font-size:14px}.st-table td{padding:6px 8px}.st-table td:last-child{text-align:right;white-space:nowrap}.st-h td{background:#eef3fa;font-weight:bold;color:#092957}.st-t td{font-weight:bold;border-top:2px solid #092957}.st-in td:first-child{padding-left:22px}.st-note{font-size:12px;color:#56647a;margin:8px 0 0}";
+ document.head.appendChild(s);
+})();
+const stDateEl=document.getElementById("stDate");
+if(stDateEl)stDateEl.value=new Date().toISOString().slice(0,10);
+
+async function loadStatements(){
+ const msg=document.getElementById("statementsMessage");if(!msg)return;
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ msg.textContent="Loading statements...";
+ const [e,p,i]=await Promise.all([
+  supabaseClient.from("mda_finance_entries").select("id,entry_date,kind,category,description,amount,currency").order("entry_date",{ascending:false}),
+  supabaseClient.from("payments").select("invoice_id,amount,currency,status,created_at,verified_at"),
+  supabaseClient.from("invoices").select("id,currency,total,status,issue_date,created_at")
+ ]);
+ const f=[e,p,i].find(r=>r.error);
+ if(f){msg.textContent="Unable to load statements: "+f.error.message+" (have you run the SQL setup?)";return;}
+ mdaStData={entries:e.data||[],payments:p.data||[],invoices:i.data||[]};
+ renderStatements();renderEntries();
+ msg.textContent="Statements updated "+new Date().toLocaleString()+".";
+}
+
+function renderStatements(){
+ const d=mdaStData,host=document.getElementById("statementsHost");if(!d||!host)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inP=t=>(!start||t>=start)&&t<=now;
+ const dt=s=>{s=String(s);return new Date(s.length===10?s+"T00:00:00":s);};
+ const fmt=v=>v<0?"("+mdaMoney(-v,cur)+")":mdaMoney(v,cur);
+ const E=d.entries.filter(x=>x.currency===cur).map(x=>({...x,t:dt(x.entry_date),a:Number(x.amount)}));
+ const invCur=new Map(d.invoices.map(x=>[x.id,x.currency||"USD"]));
+ const invs=d.invoices.filter(x=>(x.currency||"USD")===cur&&x.status!=="Cancelled").map(x=>({...x,t:dt(x.issue_date||x.created_at),a:Number(x.total||0)}));
+ const pays=d.payments.filter(x=>x.status==="Verified"&&(x.currency||invCur.get(x.invoice_id)||"USD")===cur).map(x=>({...x,t:dt(x.verified_at||x.created_at),a:Number(x.amount||0)}));
+ const sumK=(kind,fn)=>E.filter(x=>x.kind===kind&&(!fn||fn(x.t))).reduce((s,x)=>s+x.a,0);
+ const sumA=arr=>arr.reduce((s,x)=>s+x.a,0);
+
+ const sign={"Expense":-1,"Asset Purchase":-1,"Owner Capital":1,"Loan Received":1,"Loan Repayment":-1,"Owner Drawings":-1};
+ const bucket={"Expense":"exp","Asset Purchase":"inv","Owner Capital":"fin","Loan Received":"fin","Loan Repayment":"fin","Owner Drawings":"fin"};
+ const ev=pays.map(x=>({t:x.t,a:x.a,b:"client"}));
+ E.forEach(x=>ev.push({t:x.t,a:sign[x.kind]*x.a,b:bucket[x.kind]}));
+ const tot=fn=>ev.filter(fn).reduce((s,x)=>s+x.a,0);
+
+ const label=months>0?"Last "+months+" months: "+start.toLocaleDateString()+" to "+now.toLocaleDateString():"All time to "+now.toLocaleDateString();
+
+ // Income statement
+ const revenue=sumA(invs.filter(x=>inP(x.t)));
+ const byCat=new Map();
+ E.filter(x=>x.kind==="Expense"&&inP(x.t)).forEach(x=>{const c=x.category||"Other";byCat.set(c,(byCat.get(c)||0)+x.a);});
+ const totExp=[...byCat.values()].reduce((s,v)=>s+v,0);
+ const net=revenue-totExp;
+ const isRows=[["Revenue",null,"st-h"],["Services invoiced",revenue,"st-in"],["Operating expenses",null,"st-h"]];
+ [...byCat.entries()].sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>isRows.push([c,v,"st-in"]));
+ if(!byCat.size)isRows.push(["No expenses recorded",0,"st-in"]);
+ isRows.push(["Total operating expenses",totExp,"st-t"],["Net profit / (loss)",net,"st-t"],["Profit margin",revenue?(Math.round(net/revenue*1000)/10)+"%":"n/a","st-in"]);
+
+ // Cash flow statement
+ const inPer=x=>inP(x.t);
+ const opening=start?tot(x=>x.t<start):0;
+ const fromClients=tot(x=>x.b==="client"&&inPer(x)),expPaid=tot(x=>x.b==="exp"&&inPer(x)),invest=tot(x=>x.b==="inv"&&inPer(x));
+ const cap=sumK("Owner Capital",inP),loanIn=sumK("Loan Received",inP),loanOut=-sumK("Loan Repayment",inP),draw=-sumK("Owner Drawings",inP);
+ const netOp=fromClients+expPaid,netFin=cap+loanIn+loanOut+draw,netChange=netOp+invest+netFin;
+ const cfRows=[
+  ["Operating activities",null,"st-h"],["Cash received from clients",fromClients,"st-in"],["Operating expenses paid",expPaid,"st-in"],["Net cash from operating activities",netOp,"st-t"],
+  ["Investing activities",null,"st-h"],["Assets purchased",invest,"st-in"],["Net cash from investing activities",invest,"st-t"],
+  ["Financing activities",null,"st-h"],["Owner capital introduced",cap,"st-in"],["Loans received",loanIn,"st-in"],["Loan repayments",loanOut,"st-in"],["Owner drawings",draw,"st-in"],["Net cash from financing activities",netFin,"st-t"],
+  ["Net increase / (decrease) in cash",netChange,"st-t"],["Opening cash",opening,"st-in"],["Closing cash",opening+netChange,"st-t"]
+ ];
+
+ // Balance sheet (as at today)
+ const cash=tot(x=>x.t<=now);
+ const invAll=invs.filter(x=>x.t<=now),ids=new Set(invAll.map(x=>x.id));
+ const invoicedAll=sumA(invAll);
+ const receivables=invoicedAll-sumA(pays.filter(x=>ids.has(x.invoice_id)&&x.t<=now));
+ const le=t=>t<=now;
+ const fixed=sumK("Asset Purchase",le),loans=sumK("Loan Received",le)-sumK("Loan Repayment",le);
+ const capital=sumK("Owner Capital",le),drawings=sumK("Owner Drawings",le);
+ const retained=invoicedAll-sumK("Expense",le);
+ const assets=cash+receivables+fixed,equity=capital-drawings+retained,diff=Math.round((assets-(loans+equity))*100)/100;
+ const bsRows=[
+  ["Assets",null,"st-h"],["Cash",cash,"st-in"],["Accounts receivable (unpaid invoices)",receivables,"st-in"],["Equipment and assets (at cost)",fixed,"st-in"],["Total assets",assets,"st-t"],
+  ["Liabilities",null,"st-h"],["Loans outstanding",loans,"st-in"],["Total liabilities",loans,"st-t"],
+  ["Owner's equity",null,"st-h"],["Owner capital",capital,"st-in"],["Less: owner drawings",-drawings,"st-in"],["Retained earnings (profit to date)",retained,"st-in"],["Total equity",equity,"st-t"],
+  ["Total liabilities and equity",loans+equity,"st-t"],
+  ["Check",diff===0?"Balanced ✓":"Difference "+fmt(diff)+". Check cancelled invoices or payments.","st-in"]
+ ];
+
+ host.replaceChildren();
+ const stmt=(title,sub,rows)=>{
+  const card=document.createElement("div");card.className="rpt-card";
+  const h=document.createElement("h4");h.textContent=title+" ("+cur+")";card.appendChild(h);
+  const s=document.createElement("small");s.className="rpt-sub";s.textContent=sub;card.appendChild(s);
+  const table=document.createElement("table");table.className="st-table";
+  rows.forEach(([l,v,c])=>{const tr=document.createElement("tr");tr.className=c;const a=document.createElement("td");a.textContent=l;const b=document.createElement("td");b.textContent=v===null?"":(typeof v==="number"?fmt(v):v);tr.append(a,b);table.appendChild(tr);});
+  card.appendChild(table);host.appendChild(card);
+ };
+ stmt("Income Statement",label,isRows);
+ stmt("Cash Flow Statement",label,cfRows);
+ stmt("Balance Sheet","As at "+now.toLocaleDateString(),bsRows);
+ const note=document.createElement("p");note.className="st-note";note.textContent="Simplified statements: no depreciation, tax or unpaid expenses. Figures depend on the entries recorded above.";host.appendChild(note);
+}
+
+function renderEntries(){
+ const host=document.getElementById("entriesList");if(!host||!mdaStData)return;
+ host.replaceChildren();
+ const rows=mdaStData.entries.slice(0,30);
+ if(!rows.length){host.textContent="No entries yet.";return;}
+ rows.forEach(x=>{
+  const card=document.createElement("div");card.className="payment-entry";
+  const p=document.createElement("p");p.textContent=x.entry_date+" · "+x.kind+(x.category?" · "+x.category:"")+" · "+mdaMoney(x.amount,x.currency)+(x.description?" · "+x.description:"");
+  const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Delete";
+  b.addEventListener("click",async()=>{if(!confirm("Delete this entry?"))return;b.disabled=true;const {error}=await supabaseClient.from("mda_finance_entries").delete().eq("id",x.id);if(error){setMessage("statementsMessage","Unable to delete: "+error.message);b.disabled=false;return;}await loadStatements();});
+  card.append(p,b);host.appendChild(card);
+ });
+}
+
+document.getElementById("statementEntryForm").addEventListener("submit",async function(e){
+ e.preventDefault();const msg=document.getElementById("statementsMessage");
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ const amount=Number(document.getElementById("stAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){msg.textContent="Enter an amount greater than zero.";return;}
+ const row={entry_date:document.getElementById("stDate").value,kind:document.getElementById("stKind").value,category:document.getElementById("stCategory").value.trim()||null,description:document.getElementById("stDesc").value.trim()||null,amount,currency:document.getElementById("stCurrency").value};
+ msg.textContent="Saving...";
+ const {error}=await supabaseClient.from("mda_finance_entries").insert([row]);
+ if(error){msg.textContent="Unable to save entry: "+error.message;return;}
+ this.reset();document.getElementById("stDate").value=new Date().toISOString().slice(0,10);
+ await loadStatements();msg.textContent="Entry saved. Statements updated.";
+});
+
+document.getElementById("refreshReportsButton").addEventListener("click",loadStatements);
+document.getElementById("reportCurrency").addEventListener("change",renderStatements);
+document.getElementById("reportRange").addEventListener("change",renderStatements);
+
+// Load statements automatically whenever the reports load (admin login)
+const mdaLoadReportsOriginal=loadFinancialReports;
+loadFinancialReports=async function(){await mdaLoadReportsOriginal();await loadStatements();};
+window.loadFinancialReports=loadFinancialReports;
   
 // MDA AUTOMATIC IDLE SESSION TIMEOUT
 const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
