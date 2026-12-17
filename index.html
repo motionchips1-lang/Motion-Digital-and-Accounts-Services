@@ -142,6 +142,7 @@ function requestQuote(method){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const SUPABASE_URL="https://quvudoqvodezpwcveoos.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hVLiFwo0TixpCC7qOYeYyA_ieaud3Ek";
@@ -1372,6 +1373,149 @@ document.getElementById("refreshReportsButton").addEventListener("click",loadFin
 document.getElementById("reportCurrency").addEventListener("change",renderFinancialReports);
 document.getElementById("reportRange").addEventListener("change",renderFinancialReports);
 window.loadFinancialReports=loadFinancialReports;
+  // ---------------- MDA FINANCIAL REPORTS: CHARTS (replaces old rendering) ----------------
+let mdaCharts=[];
+(function(){
+ if(document.getElementById("mdaChartStyles"))return;
+ const s=document.createElement("style");s.id="mdaChartStyles";
+ s.textContent=".rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.rpt-grid .rpt-card{margin:0;min-width:0;background:#fff;box-shadow:0 4px 15px rgba(9,41,87,.07)}.rpt-wide{grid-column:1/-1}.rpt-canvas{position:relative;height:300px}.rpt-sub{display:block;color:#56647a;margin:-4px 0 10px;font-size:12px}";
+ document.head.appendChild(s);
+})();
+
+function renderFinancialReports(){
+ const d=mdaReportData;if(!d)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inRange=dt=>!start||dt>=start;
+ const invById=new Map(d.invoices.map(i=>[i.id,i]));
+ const quoById=new Map(d.quotations.map(q=>[q.id,q]));
+ const reqById=new Map(d.requests.map(r=>[r.id,r]));
+ const cOf=p=>p.currency||invById.get(p.invoice_id)?.currency||"USD";
+ const dOf=p=>new Date(p.verified_at||p.created_at);
+ const amt=arr=>arr.reduce((s,p)=>s+Number(p.amount||0),0);
+ const sum=(arr,c)=>amt(arr.filter(p=>cOf(p)===c));
+ const verifiedAll=d.payments.filter(p=>p.status==="Verified");
+ const verified=verifiedAll.filter(p=>inRange(dOf(p)));
+ const pending=d.payments.filter(p=>p.status==="Pending Verification");
+
+ const out={USD:0,ZWG:0},outCount={USD:0,ZWG:0};
+ d.invoices.forEach(i=>{
+  if(["Paid","Cancelled"].includes(i.status))return;
+  const bal=Math.max(0,Number(i.total||0)-amt(verifiedAll.filter(p=>p.invoice_id===i.id)));
+  if(bal>0){const c=i.currency||"USD";out[c]=(out[c]||0)+bal;outCount[c]=(outCount[c]||0)+1;}
+ });
+
+ const qIn=d.quotations.filter(q=>inRange(new Date(q.issue_date||q.created_at)));
+ const issued=qIn.filter(q=>q.status!=="Draft");
+ const accepted=issued.filter(q=>q.status==="Accepted");
+ const rejected=issued.filter(q=>q.status==="Rejected");
+ const awaiting=issued.length-accepted.length-rejected.length;
+ const rate=issued.length?Math.round(accepted.length/issued.length*100):0;
+ const qValue=(arr,c)=>arr.filter(q=>(q.currency||"USD")===c).reduce((s,q)=>s+Number(q.total||0),0);
+
+ // KPI cards
+ const kpis=document.getElementById("reportsKpis");kpis.replaceChildren();
+ [
+  ["Payments received (USD)",mdaMoney(sum(verified,"USD"),"USD"),verified.filter(p=>cOf(p)==="USD").length+" verified payments"],
+  ["Payments received (ZWG)",mdaMoney(sum(verified,"ZWG"),"ZWG"),verified.filter(p=>cOf(p)==="ZWG").length+" verified payments"],
+  ["Outstanding (USD)",mdaMoney(out.USD,"USD"),outCount.USD+" open invoices"],
+  ["Outstanding (ZWG)",mdaMoney(out.ZWG,"ZWG"),outCount.ZWG+" open invoices"],
+  ["Awaiting verification",mdaMoney(sum(pending,"USD"),"USD")+" / "+mdaMoney(sum(pending,"ZWG"),"ZWG"),pending.length+" submissions"],
+  ["Quotations issued",String(issued.length),mdaMoney(qValue(issued,"USD"),"USD")+" / "+mdaMoney(qValue(issued,"ZWG"),"ZWG")],
+  ["Quotations accepted",accepted.length+" ("+rate+"%)",mdaMoney(qValue(accepted,"USD"),"USD")+" / "+mdaMoney(qValue(accepted,"ZWG"),"ZWG")],
+  ["Rejected quotations",String(rejected.length),awaiting+" still awaiting response"]
+ ].forEach(([label,value,sub])=>{
+  const card=document.createElement("div");card.className="service-card rpt-kpi";
+  const h3=document.createElement("h3");h3.textContent=label;
+  const h2=document.createElement("h2");h2.textContent=value;
+  const small=document.createElement("small");small.textContent=sub;
+  card.append(h3,h2,small);kpis.appendChild(card);
+ });
+
+ // Charts
+ mdaCharts.forEach(c=>c.destroy());mdaCharts=[];
+ const charts=document.getElementById("reportsCharts");charts.replaceChildren();charts.className="rpt-grid";
+ if(!window.Chart){const p=document.createElement("p");p.textContent="The chart library did not load. Please refresh the page.";charts.appendChild(p);return;}
+ Chart.defaults.font.family="Arial, Helvetica, sans-serif";Chart.defaults.color="#56647a";
+ const money=v=>mdaMoney(v,cur);
+ const compact=v=>new Intl.NumberFormat(undefined,{notation:"compact",maximumFractionDigits:1}).format(v);
+ const PALETTE=["#092957","#0755D8","#F5BD28","#168b50","#6c8ebf","#c0392b","#8e44ad","#16a085","#e67e22"];
+ const grid={color:"#e8eef7"};
+ const legend={position:"bottom",labels:{usePointStyle:true,padding:14}};
+ const base={responsive:true,maintainAspectRatio:false};
+
+ const draw=(title,sub,wide,hasData,build)=>{
+  const card=document.createElement("div");card.className="rpt-card"+(wide?" rpt-wide":"");
+  const h=document.createElement("h4");h.textContent=title;card.appendChild(h);
+  if(sub){const s=document.createElement("small");s.className="rpt-sub";s.textContent=sub;card.appendChild(s);}
+  charts.appendChild(card);
+  if(!hasData){const p=document.createElement("p");p.className="rpt-empty";p.textContent="No data for this period.";card.appendChild(p);return;}
+  const wrap=document.createElement("div");wrap.className="rpt-canvas";
+  const canvas=document.createElement("canvas");wrap.appendChild(canvas);card.appendChild(wrap);
+  mdaCharts.push(new Chart(canvas,build(canvas.getContext("2d"))));
+ };
+
+ const vCur=verified.filter(p=>cOf(p)===cur);
+
+ // 1. Monthly income + running total
+ const key=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+ const monthly=new Map();
+ let from=start;
+ if(!from&&vCur.length)from=new Date(Math.min(...vCur.map(p=>dOf(p).getTime())));
+ if(from){for(let m=new Date(from.getFullYear(),from.getMonth(),1);m<=now;m=new Date(m.getFullYear(),m.getMonth()+1,1))monthly.set(key(m),0);}
+ vCur.forEach(p=>{const k=key(dOf(p));monthly.set(k,(monthly.get(k)||0)+Number(p.amount||0));});
+ const mRows=[...monthly.entries()].map(([k,v])=>{const [y,m]=k.split("-");return{label:new Date(Number(y),Number(m)-1,1).toLocaleString(undefined,{month:"short",year:"2-digit"}),value:v};});
+ draw("Monthly income ("+cur+")","Bars show income received each month. The gold line is the running total.",true,mRows.some(r=>r.value>0),ctx=>{
+  const g=ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,"#0755D8");g.addColorStop(1,"rgba(7,85,216,.25)");
+  let run=0;const cum=mRows.map(r=>(run+=r.value));
+  return{type:"bar",data:{labels:mRows.map(r=>r.label),datasets:[
+   {type:"line",label:"Running total",data:cum,yAxisID:"y1",borderColor:"#F5BD28",backgroundColor:"#F5BD28",borderWidth:3,tension:.35,pointRadius:3,order:1},
+   {label:"Monthly income",data:mRows.map(r=>r.value),backgroundColor:g,borderRadius:6,maxBarThickness:46,order:2}
+  ]},options:{...base,interaction:{mode:"index",intersect:false},plugins:{legend,tooltip:{callbacks:{label:c=>c.dataset.label+": "+money(c.parsed.y)}}},
+   scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:compact},grid},y1:{position:"right",beginAtZero:true,ticks:{callback:compact},grid:{drawOnChartArea:false}}}}};
+ });
+
+ // 2. Revenue by service category
+ const byCat=new Map();
+ vCur.forEach(p=>{
+  const q=quoById.get(invById.get(p.invoice_id)?.quotation_id);
+  const cat=reqById.get(q?.request_id)?.service_category||"Uncategorised";
+  byCat.set(cat,(byCat.get(cat)||0)+Number(p.amount||0));
+ });
+ const cRows=[...byCat.entries()].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+ const cTotal=cRows.reduce((s,r)=>s+r.value,0);
+ draw("Revenue by service category ("+cur+")","Which services earn the most",false,cTotal>0,()=>({type:"bar",
+  data:{labels:cRows.map(r=>r.label),datasets:[{data:cRows.map(r=>r.value),backgroundColor:cRows.map((_,i)=>PALETTE[i%PALETTE.length]),borderRadius:6}]},
+  options:{...base,indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.x)+" ("+Math.round(c.parsed.x/cTotal*100)+"%)"}}},
+   scales:{x:{beginAtZero:true,ticks:{callback:compact},grid},y:{grid:{display:false}}}}}));
+
+ // 3. Payment methods
+ const byM=new Map();
+ vCur.forEach(p=>{const k=p.payment_method||"Not specified";const e=byM.get(k)||{value:0,count:0};e.value+=Number(p.amount||0);e.count++;byM.set(k,e);});
+ const pRows=[...byM.entries()].map(([label,e])=>({label,value:e.value,count:e.count})).sort((a,b)=>b.value-a.value);
+ const pTotal=pRows.reduce((s,r)=>s+r.value,0);
+ draw("Payment methods ("+cur+")","How clients pay you",false,pTotal>0,()=>({type:"doughnut",
+  data:{labels:pRows.map(r=>r.label),datasets:[{data:pRows.map(r=>r.value),backgroundColor:PALETTE,borderColor:"#fff",borderWidth:3}]},
+  options:{...base,cutout:"62%",plugins:{legend,tooltip:{callbacks:{label:c=>c.label+": "+money(c.parsed)+" ("+Math.round(c.parsed/pTotal*100)+"%) · "+pRows[c.dataIndex].count+" pmts"}}}}}));
+
+ // 4. Invoiced vs collected
+ const curInv=d.invoices.filter(i=>(i.currency||"USD")===cur&&i.status!=="Cancelled");
+ const ids=new Set(curInv.map(i=>i.id));
+ const invoiced=curInv.reduce((s,i)=>s+Number(i.total||0),0);
+ const collected=amt(verifiedAll.filter(p=>ids.has(p.invoice_id)));
+ const pendAmt=amt(pending.filter(p=>ids.has(p.invoice_id)));
+ const owing=Math.max(0,invoiced-collected-pendAmt);
+ draw("Invoiced vs collected ("+cur+")","Collected "+(invoiced?Math.round(collected/invoiced*100):0)+"% of "+money(invoiced)+" invoiced (all time)",false,invoiced>0,()=>({type:"doughnut",
+  data:{labels:["Collected","Pending verification","Still owing"],datasets:[{data:[collected,pendAmt,owing],backgroundColor:["#168b50","#F5BD28","#c0392b"],borderColor:"#fff",borderWidth:3}]},
+  options:{...base,cutout:"62%",plugins:{legend,tooltip:{callbacks:{label:c=>c.label+": "+money(c.parsed)}}}}}));
+
+ // 5. Quotation outcomes
+ draw("Quotation outcomes","Acceptance rate: "+rate+"% of issued quotations",false,issued.length>0,()=>({type:"bar",
+  data:{labels:["Issued","Accepted","Rejected","Awaiting"],datasets:[{data:[issued.length,accepted.length,rejected.length,awaiting],backgroundColor:["#0755D8","#168b50","#c0392b","#F5BD28"],borderRadius:6,maxBarThickness:60}]},
+  options:{...base,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid}}}}));
+}
   
 // MDA AUTOMATIC IDLE SESSION TIMEOUT
 const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
