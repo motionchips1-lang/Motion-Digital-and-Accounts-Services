@@ -836,6 +836,7 @@ async function loadClientDashboard(user){
  if(await checkMdaAdmin()){showPortalForm("adminDashboard");await loadAdminDashboard();}else{showPortalForm("dashboard");}
 }
 
+
 async function logoutClient(reason = "manual") {
     stopMdaIdleTimer();
 
@@ -873,8 +874,6 @@ async function logoutClient(reason = "manual") {
 window.logoutClient = logoutClient;
 window.loadMyServiceRequests = loadMyServiceRequests;
 window.loadAdminDashboard = loadAdminDashboard;
-}
-window.logoutClient=logoutClient;window.loadMyServiceRequests=loadMyServiceRequests;window.loadAdminDashboard=loadAdminDashboard;
 
 async function checkExistingClientSession(){
  if(mdaPasswordRecoveryMode){showPortalForm("newPassword");return;}
