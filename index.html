@@ -111,7 +111,18 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 </form>
 <p class="portal-message" id="adminDocumentMessage" aria-live="polite"></p>
 <h3>Uploaded Client Documents</h3><button class="btn" type="button" onclick="loadAdminDocuments()">Refresh Documents</button><div id="adminDocumentsList"></div>
-<p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
+<hr>
+<h3>Financial Reports</h3>
+<p>All income figures use <strong>verified payments only</strong>. USD and ZWG are never added together.</p>
+<label for="reportCurrency">Currency for charts</label>
+<select id="reportCurrency"><option value="USD">USD</option><option value="ZWG">ZWG</option></select>
+<label for="reportRange">Period</label>
+<select id="reportRange"><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option><option value="0">All time</option></select>
+<button class="btn btn-blue" type="button" id="refreshReportsButton">Refresh Reports</button>
+<p class="portal-message" id="reportsMessage" aria-live="polite"></p>
+<div id="reportsKpis" class="service-grid"></div>
+<div id="reportsCharts"></div>
+  <p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
 <div class="portal-box" id="serviceRequestsBox"><h3>Submit a Service Request</h3><form id="serviceRequestForm"><label for="requestCategory">Service Category</label><select id="requestCategory" required><option value="">Select Category</option><option value="Accounting & Finance">Accounting &amp; Finance</option><option value="Business Support">Business Support</option><option value="CV & Career Services">CV &amp; Career Services</option><option value="Digital Services">Digital Services</option><option value="Research & Academic Support">Research &amp; Academic Support</option><option value="Document Services">Document Services</option><option value="Payroll Services">Payroll Services</option><option value="HR & Administration Services">HR &amp; Administration Services</option><option value="Business & Financial Consultancy">Business &amp; Financial Consultancy</option></select><label for="requestService">Service Required</label><select id="requestService" required disabled><option value="">First select a service category</option></select><label for="requestDescription">Describe Your Requirements</label><textarea id="requestDescription" rows="4" placeholder="Explain what you need..." required></textarea><label for="requestCurrency">Preferred Currency</label><select id="requestCurrency" required><option value="USD">USD</option><option value="ZWG">ZWG</option></select><button class="btn" type="submit">Submit Request</button></form><p class="portal-message" id="requestMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('dashboard')">Back to Dashboard</button></div>
 </section>
 
@@ -393,7 +404,7 @@ async function loadAdminDashboard(){
   card.append(label,select,save);requestsList.appendChild(card);
  });
  message.textContent="Dashboard loaded successfully.";
- await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();
+ await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();await loadFinancialReports();
 }
 
 // ---------------- MDA QUOTATION MANAGEMENT ----------------
@@ -1226,7 +1237,142 @@ function addClientDownloadButton(card,doc,message){
  card.appendChild(button);
 }
 window.loadClientDocuments=loadClientDocuments;window.loadAdminDocuments=loadAdminDocuments;
+// ---------------- MDA FINANCIAL REPORTS ----------------
+let mdaReportData=null;
 
+(function(){
+ if(document.getElementById("mdaReportStyles"))return;
+ const s=document.createElement("style");s.id="mdaReportStyles";
+ s.textContent=".rpt-card{border:1px solid #d5deea;border-radius:10px;padding:14px;margin:14px 0;background:#f8faff}.rpt-card h4{margin:0 0 10px;color:#092957}.rpt-row{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr minmax(100px,auto);gap:8px;align-items:center;margin:6px 0;font-size:13px}.rpt-track{background:#e3eaf5;border-radius:5px;height:14px;overflow:hidden}.rpt-fill{background:#0755D8;height:100%;border-radius:5px}.rpt-value{text-align:right;font-weight:bold}.rpt-empty{color:#56647a}.rpt-kpi h2{font-size:20px!important;overflow-wrap:anywhere}.rpt-kpi small{color:#56647a}";
+ document.head.appendChild(s);
+})();
+
+async function loadFinancialReports(){
+ const msg=document.getElementById("reportsMessage");if(!msg)return;
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ msg.textContent="Loading financial reports...";
+ const [pay,inv,quo,req]=await Promise.all([
+  supabaseClient.from("payments").select("id,invoice_id,amount,currency,payment_method,status,created_at,verified_at"),
+  supabaseClient.from("invoices").select("id,quotation_id,currency,total,status"),
+  supabaseClient.from("quotations").select("id,request_id,currency,total,status,issue_date,created_at"),
+  supabaseClient.from("service_requests").select("id,service_category")
+ ]);
+ const failed=[pay,inv,quo,req].find(r=>r.error);
+ if(failed){msg.textContent="Unable to load reports: "+failed.error.message;return;}
+ mdaReportData={payments:pay.data||[],invoices:inv.data||[],quotations:quo.data||[],requests:req.data||[]};
+ renderFinancialReports();
+ msg.textContent="Reports updated "+new Date().toLocaleString()+".";
+}
+
+function rptBars(host,title,rows,cur){
+ const card=document.createElement("div");card.className="rpt-card";
+ const h=document.createElement("h4");h.textContent=title+" ("+cur+")";card.appendChild(h);
+ if(!rows.length||rows.every(r=>!r.value)){
+  const p=document.createElement("p");p.className="rpt-empty";p.textContent="No data for this period.";card.appendChild(p);host.appendChild(card);return;
+ }
+ const max=Math.max(...rows.map(r=>r.value));
+ rows.forEach(r=>{
+  const row=document.createElement("div");row.className="rpt-row";
+  const label=document.createElement("span");label.textContent=r.label;
+  const track=document.createElement("div");track.className="rpt-track";
+  const fill=document.createElement("div");fill.className="rpt-fill";fill.style.width=(max?(r.value/max*100):0)+"%";track.appendChild(fill);
+  const value=document.createElement("span");value.className="rpt-value";value.textContent=mdaMoney(r.value,cur)+(r.note?" · "+r.note:"");
+  row.append(label,track,value);card.appendChild(row);
+ });
+ host.appendChild(card);
+}
+
+function renderFinancialReports(){
+ const d=mdaReportData;if(!d)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inRange=dt=>!start||dt>=start;
+ const invById=new Map(d.invoices.map(i=>[i.id,i]));
+ const quoById=new Map(d.quotations.map(q=>[q.id,q]));
+ const reqById=new Map(d.requests.map(r=>[r.id,r]));
+ const cOf=p=>p.currency||invById.get(p.invoice_id)?.currency||"USD";
+ const dOf=p=>new Date(p.verified_at||p.created_at);
+ const sum=(arr,c)=>arr.filter(p=>cOf(p)===c).reduce((s,p)=>s+Number(p.amount||0),0);
+
+ const verifiedAll=d.payments.filter(p=>p.status==="Verified");
+ const verified=verifiedAll.filter(p=>inRange(dOf(p)));
+ const pending=d.payments.filter(p=>p.status==="Pending Verification");
+
+ // Outstanding balances (all open invoices, regardless of period)
+ const out={USD:0,ZWG:0},outCount={USD:0,ZWG:0};
+ d.invoices.forEach(i=>{
+  if(["Paid","Cancelled"].includes(i.status))return;
+  const paid=verifiedAll.filter(p=>p.invoice_id===i.id).reduce((s,p)=>s+Number(p.amount||0),0);
+  const bal=Math.max(0,Number(i.total||0)-paid);
+  if(bal>0){const c=i.currency||"USD";out[c]=(out[c]||0)+bal;outCount[c]=(outCount[c]||0)+1;}
+ });
+
+ // Quotations (issued = anything that is not a draft)
+ const qIn=d.quotations.filter(q=>inRange(new Date(q.issue_date||q.created_at)));
+ const issued=qIn.filter(q=>q.status!=="Draft");
+ const accepted=issued.filter(q=>q.status==="Accepted");
+ const rejected=issued.filter(q=>q.status==="Rejected");
+ const rate=issued.length?Math.round(accepted.length/issued.length*100):0;
+ const qValue=(arr,c)=>arr.filter(q=>(q.currency||"USD")===c).reduce((s,q)=>s+Number(q.total||0),0);
+
+ // KPI cards
+ const kpis=document.getElementById("reportsKpis");kpis.replaceChildren();
+ [
+  ["Payments received (USD)",mdaMoney(sum(verified,"USD"),"USD"),verified.filter(p=>cOf(p)==="USD").length+" verified payments"],
+  ["Payments received (ZWG)",mdaMoney(sum(verified,"ZWG"),"ZWG"),verified.filter(p=>cOf(p)==="ZWG").length+" verified payments"],
+  ["Outstanding (USD)",mdaMoney(out.USD,"USD"),outCount.USD+" open invoices"],
+  ["Outstanding (ZWG)",mdaMoney(out.ZWG,"ZWG"),outCount.ZWG+" open invoices"],
+  ["Awaiting verification",mdaMoney(sum(pending,"USD"),"USD")+" / "+mdaMoney(sum(pending,"ZWG"),"ZWG"),pending.length+" submissions"],
+  ["Quotations issued",String(issued.length),mdaMoney(qValue(issued,"USD"),"USD")+" / "+mdaMoney(qValue(issued,"ZWG"),"ZWG")],
+  ["Quotations accepted",accepted.length+" ("+rate+"%)",mdaMoney(qValue(accepted,"USD"),"USD")+" / "+mdaMoney(qValue(accepted,"ZWG"),"ZWG")],
+  ["Rejected quotations",String(rejected.length),(issued.length-accepted.length-rejected.length)+" still awaiting response"]
+ ].forEach(([label,value,sub])=>{
+  const card=document.createElement("div");card.className="service-card rpt-kpi";
+  const h3=document.createElement("h3");h3.textContent=label;
+  const h2=document.createElement("h2");h2.textContent=value;
+  const small=document.createElement("small");small.textContent=sub;
+  card.append(h3,h2,small);kpis.appendChild(card);
+ });
+
+ const charts=document.getElementById("reportsCharts");charts.replaceChildren();
+
+ // Monthly income trend
+ const monthKey=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+ const monthly=new Map();
+ let from=start;
+ if(!from&&verified.length)from=new Date(Math.min(...verified.map(p=>dOf(p).getTime())));
+ if(from){for(let m=new Date(from.getFullYear(),from.getMonth(),1);m<=now;m=new Date(m.getFullYear(),m.getMonth()+1,1))monthly.set(monthKey(m),0);}
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{const k=monthKey(dOf(p));monthly.set(k,(monthly.get(k)||0)+Number(p.amount||0));});
+ const monthRows=[...monthly.entries()].map(([k,v])=>{
+  const [y,m]=k.split("-");return{label:new Date(Number(y),Number(m)-1,1).toLocaleString(undefined,{month:"short",year:"numeric"}),value:v};
+ });
+ rptBars(charts,"Monthly income trend",monthRows,cur);
+
+ // Revenue by service category
+ const byCat=new Map();
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{
+  const q=quoById.get(invById.get(p.invoice_id)?.quotation_id);
+  const cat=reqById.get(q?.request_id)?.service_category||"Uncategorised";
+  byCat.set(cat,(byCat.get(cat)||0)+Number(p.amount||0));
+ });
+ rptBars(charts,"Revenue by service category",[...byCat.entries()].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value),cur);
+
+ // Payment methods
+ const byMethod=new Map();
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{
+  const k=p.payment_method||"Not specified";const e=byMethod.get(k)||{value:0,count:0};
+  e.value+=Number(p.amount||0);e.count++;byMethod.set(k,e);
+ });
+ rptBars(charts,"Payment methods used",[...byMethod.entries()].map(([label,e])=>({label,value:e.value,note:e.count+" pmt"+(e.count===1?"":"s")})).sort((a,b)=>b.value-a.value),cur);
+}
+
+document.getElementById("refreshReportsButton").addEventListener("click",loadFinancialReports);
+document.getElementById("reportCurrency").addEventListener("change",renderFinancialReports);
+document.getElementById("reportRange").addEventListener("change",renderFinancialReports);
+window.loadFinancialReports=loadFinancialReports;
+  
 // MDA AUTOMATIC IDLE SESSION TIMEOUT
 const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
 let mdaIdleTimer = null;
