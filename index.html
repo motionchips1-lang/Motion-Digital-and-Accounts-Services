@@ -60,10 +60,23 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <div class="portal-box" id="loginBox"><h3>Client Login</h3><form id="loginForm"><label for="loginEmail">Email Address</label><input id="loginEmail" type="email" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button class="btn" type="submit">Log In</button></form><p class="portal-message" id="loginMessage" aria-live="polite"></p><p><a href="#" onclick="showPortalForm('reset');return false;">Forgot Password?</a></p></div>
 <div class="portal-box" id="resetBox"><h3>Reset Your Password</h3><form id="resetForm"><label for="resetEmail">Registered Email Address</label><input id="resetEmail" type="email" autocomplete="email" required><button class="btn" type="submit">Send Reset Link</button></form><p class="portal-message" id="resetMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Back to Login</button></div>
 <div class="portal-box" id="newPasswordBox"><h3>Choose a New Password</h3><p>Enter your new password below, then confirm it to complete your password reset.</p><form id="newPasswordForm"><label for="newPassword">New Password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><label for="confirmNewPassword">Confirm New Password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn" id="saveNewPasswordButton" type="submit">Save New Password</button></form><p class="portal-message" id="newPasswordMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('login')">Back to Login</button></div>
-<div class="portal-box" id="dashboardBox"><h3>Welcome to Your Client Dashboard</h3><p id="clientWelcome"></p><div style="display:flex; align-items:center; justify-content:flex-start; gap:12px; flex-wrap:wrap;">
-  <p style="margin:0; font-weight:600;">Your MDA Client Number:</p>
-  <h2 id="clientNumber" style="color:#092957 !important; background:#f3f6fb; padding:12px 18px; border:1px solid #cbd5e1; border-radius:8px; margin:0; font-weight:800;">Loading...</h2>
-</div></div><p id="clientEmail"></p><hr><h3>My Profile</h3><p>View and update your personal information below.</p>
+<div class="portal-box" id="dashboardBox">
+
+<h3 style="text-align:center;">Welcome to Your Client Dashboard</h3>
+
+<p id="clientWelcome" style="text-align:center;"></p>
+
+<div style="text-align:center; margin:15px 0;">
+  <p style="margin:0 0 8px; font-weight:600;">Your MDA Client Number:</p>
+  <h2 id="clientNumber" style="color:#092957 !important; background:#f3f6fb; padding:12px 18px; border:1px solid #cbd5e1; border-radius:8px; display:inline-block; margin:0; font-weight:800;">Loading...</h2>
+</div>
+
+<p id="clientEmail" style="text-align:center;"></p>
+
+<hr>
+
+<h3>My Profile</h3>
+<p>View and update your personal information below.</p>
 <form id="profileForm"><label for="profileName">Full Name</label><input id="profileName" type="text" required><label for="profileEmail">Email Address</label><input id="profileEmail" type="email" readonly><label for="profilePhone">Phone Number</label><input id="profilePhone" type="tel" required><label for="profileWhatsapp">WhatsApp Number</label><input id="profileWhatsapp" type="tel"><label for="profileCountry">Country</label><input id="profileCountry" type="text"><label for="profileAddress">Address</label><input id="profileAddress" type="text"><button class="btn" type="submit">Save Profile Changes</button></form><p class="portal-message" id="profileMessage" aria-live="polite"></p>
 <hr><h3>My Service Requests</h3><p>Submit new requests and track the progress of your existing requests.</p><button class="btn btn-blue" type="button" onclick="showPortalForm('serviceRequests')">Submit New Service Request</button><button class="btn" type="button" onclick="loadMyServiceRequests()">Refresh My Requests</button><div id="myRequestsList"><p>Your submitted requests will appear here.</p></div><p class="portal-message" id="historyMessage" aria-live="polite"></p>
 <hr><h3>My Quotations</h3><p>Review quotations prepared for your service requests. You can accept or reject a quotation while it is awaiting your response.</p><button class="btn btn-blue" type="button" onclick="loadClientQuotations()">Refresh My Quotations</button><div id="clientQuotationsList"><p>Your quotations will appear here when issued.</p></div><p class="portal-message" id="clientQuotationsMessage" aria-live="polite"></p>
