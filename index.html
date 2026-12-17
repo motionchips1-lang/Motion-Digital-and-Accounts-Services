@@ -763,6 +763,63 @@ function addClientDownloadButton(card,doc,message){
 }
 window.loadClientDocuments=loadClientDocuments;window.loadAdminDocuments=loadAdminDocuments;
 
+// MDA AUTOMATIC IDLE SESSION TIMEOUT
+const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
+let mdaIdleTimer = null;
+let mdaIdleListenersInstalled = false;
+
+function resetMdaIdleTimer() {
+    if (mdaIdleTimer) clearTimeout(mdaIdleTimer);
+
+    mdaIdleTimer = setTimeout(() => {
+        logoutClient("expired");
+    }, MDA_IDLE_TIMEOUT);
+}
+
+function startMdaIdleTimer() {
+    if (!mdaIdleListenersInstalled) {
+        [
+            "mousemove",
+            "mousedown",
+            "keydown",
+            "touchstart",
+            "scroll",
+            "click"
+        ].forEach(eventName => {
+            document.addEventListener(eventName, resetMdaIdleTimer, {
+                passive: true
+            });
+        });
+
+        mdaIdleListenersInstalled = true;
+    }
+
+    resetMdaIdleTimer();
+}
+
+function stopMdaIdleTimer() {
+    if (mdaIdleTimer) {
+        clearTimeout(mdaIdleTimer);
+        mdaIdleTimer = null;
+    }
+
+    if (mdaIdleListenersInstalled) {
+        [
+            "mousemove",
+            "mousedown",
+            "keydown",
+            "touchstart",
+            "scroll",
+            "click"
+        ].forEach(eventName => {
+            document.removeEventListener(eventName, resetMdaIdleTimer);
+        });
+
+        mdaIdleListenersInstalled = false;
+    }
+}
+
+
 async function loadClientDashboard(user){
  const message=document.getElementById("loginMessage");message.textContent="Loading your client account...";
  const {data:profile,error}=await supabaseClient.from("profiles").select("client_number, full_name, email, phone, whatsapp, country, address").eq("id",user.id).single();
@@ -772,15 +829,50 @@ async function loadClientDashboard(user){
  document.getElementById("profileName").value=profile.full_name||"";document.getElementById("profileEmail").value=profile.email||user.email||"";
  document.getElementById("profilePhone").value=profile.phone||"";document.getElementById("profileWhatsapp").value=profile.whatsapp||"";
  document.getElementById("profileCountry").value=profile.country||"";document.getElementById("profileAddress").value=profile.address||"";
+
+ startMdaIdleTimer();
+
  message.textContent="";
  if(await checkMdaAdmin()){showPortalForm("adminDashboard");await loadAdminDashboard();}else{showPortalForm("dashboard");}
 }
 
-async function logoutClient(){
- const {error}=await supabaseClient.auth.signOut();if(error){alert(error.message);return;}
- ["dashboardBox","adminDashboardBox","serviceRequestsBox","registerBox","resetBox","newPasswordBox"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
- document.getElementById("loginForm").reset();document.getElementById("loginPassword").value="";
- showPortalForm("login");setMessage("loginMessage","You have logged out successfully.");
+async function logoutClient(reason = "manual") {
+    stopMdaIdleTimer();
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    [
+        "dashboardBox",
+        "adminDashboardBox",
+        "serviceRequestsBox",
+        "registerBox",
+        "resetBox",
+        "newPasswordBox"
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginPassword").value = "";
+
+    showPortalForm("login");
+
+    if (reason === "expired") {
+        setMessage("loginMessage", "Your session expired after 15 minutes of inactivity. Please log in again.");
+    } else {
+        setMessage("loginMessage", "You have logged out successfully.");
+    }
+}
+
+window.logoutClient = logoutClient;
+window.loadMyServiceRequests = loadMyServiceRequests;
+window.loadAdminDashboard = loadAdminDashboard;
 }
 window.logoutClient=logoutClient;window.loadMyServiceRequests=loadMyServiceRequests;window.loadAdminDashboard=loadAdminDashboard;
 
