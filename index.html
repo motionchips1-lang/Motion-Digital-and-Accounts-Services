@@ -95,7 +95,7 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <p class="portal-message" id="adminDocumentMessage" aria-live="polite"></p>
 <h3>Uploaded Client Documents</h3><button class="btn" type="button" onclick="loadAdminDocuments()">Refresh Documents</button><div id="adminDocumentsList"></div>
 <p class="portal-message" id="adminMessage" aria-live="polite"></p><button class="btn" type="button" onclick="logoutClient()">Administrator Log Out</button></div>
-<div class="portal-box" id="serviceRequestsBox"><h3>Submit a Service Request</h3><form id="serviceRequestForm"><label for="requestCategory">Service Category</label><select id="requestCategory" required><option value="">Select Category</option><option value="Accounting & Finance">Accounting &amp; Finance</option><option value="Business Support">Business Support</option><option value="CV & Career Services">CV &amp; Career Services</option><option value="Digital Services">Digital Services</option><option value="Research & Academic Support">Research &amp; Academic Support</option><option value="Document Services">Document Services</option><option value="Payroll Services">Payroll Services</option><option value="HR & Administration Services">HR &amp; Administration Services</option><option value="Business & Financial Consultancy">Business &amp; Financial Consultancy</option></select><label for="requestService">Service Required</label><input id="requestService" type="text" placeholder="Enter the service you need" required><label for="requestDescription">Describe Your Requirements</label><textarea id="requestDescription" rows="4" placeholder="Explain what you need..." required></textarea><label for="requestCurrency">Preferred Currency</label><select id="requestCurrency" required><option value="USD">USD</option><option value="ZWG">ZWG</option></select><button class="btn" type="submit">Submit Request</button></form><p class="portal-message" id="requestMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('dashboard')">Back to Dashboard</button></div>
+<div class="portal-box" id="serviceRequestsBox"><h3>Submit a Service Request</h3><form id="serviceRequestForm"><label for="requestCategory">Service Category</label><select id="requestCategory" required><option value="">Select Category</option><option value="Accounting & Finance">Accounting &amp; Finance</option><option value="Business Support">Business Support</option><option value="CV & Career Services">CV &amp; Career Services</option><option value="Digital Services">Digital Services</option><option value="Research & Academic Support">Research &amp; Academic Support</option><option value="Document Services">Document Services</option><option value="Payroll Services">Payroll Services</option><option value="HR & Administration Services">HR &amp; Administration Services</option><option value="Business & Financial Consultancy">Business &amp; Financial Consultancy</option></select><label for="requestService">Service Required</label><select id="requestService" required disabled><option value="">First select a service category</option></select><label for="requestDescription">Describe Your Requirements</label><textarea id="requestDescription" rows="4" placeholder="Explain what you need..." required></textarea><label for="requestCurrency">Preferred Currency</label><select id="requestCurrency" required><option value="USD">USD</option><option value="ZWG">ZWG</option></select><button class="btn" type="submit">Submit Request</button></form><p class="portal-message" id="requestMessage" aria-live="polite"></p><button class="btn btn-blue" type="button" onclick="showPortalForm('dashboard')">Back to Dashboard</button></div>
 </section>
 
 <section class="contact" id="contact"><h2 class="section-title">Contact Motion Digital &amp; Accounts Services</h2><p class="section-intro">We welcome enquiries from individuals, entrepreneurs, organisations and businesses.</p><div class="contact-details"><div class="contact-item"><strong>WhatsApp</strong><br><a href="https://wa.me/263788915666">+263 788 915 666</a></div><div class="contact-item"><strong>Telephone</strong><br><a href="tel:+263789978466">+263 789 978 466</a></div><div class="contact-item"><strong>Email</strong><br><a href="mailto:motionchips1@gmail.com">motionchips1@gmail.com</a></div><div class="contact-item"><strong>Privacy Enquiries</strong><br><a href="mailto:privacy30@atomicmail.io">privacy30@atomicmail.io</a></div></div><p><strong>Location:</strong> Mutare, Zimbabwe | Serving clients locally and internationally.</p><a class="btn btn-blue" href="https://wa.me/263788915666?text=Hello%20Motion%20Digital%20%26%20Accounts%20Services.%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener">Chat with Us on WhatsApp</a></section>
@@ -130,6 +130,129 @@ function showPortalForm(formName){
  if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();}
 }
 window.showPortalForm=showPortalForm;
+
+// Service choices are filtered by the category selected in the client Service Request form.
+const mdaServicesByCategory = {
+ "Accounting & Finance": [
+  "Bookkeeping and financial record keeping",
+  "Bank and cash reconciliations",
+  "Financial statements and reporting",
+  "Accounts payable and receivable support",
+  "Budget preparation and cash-flow planning",
+  "Financial data entry and analysis",
+  "Accounting system support",
+  "Other Accounting & Finance service"
+ ],
+ "Business Support": [
+  "Business plan preparation",
+  "Business proposals and funding applications",
+  "Company profiles and business descriptions",
+  "Business feasibility studies",
+  "Business model development",
+  "Project proposals",
+  "Business documentation support",
+  "Other Business Support service"
+ ],
+ "CV & Career Services": [
+  "Professional CV and résumé writing",
+  "CV editing and improvement",
+  "Cover letter preparation",
+  "Job application assistance",
+  "LinkedIn profile support",
+  "Interview preparation",
+  "Professional biography writing",
+  "Other CV & Career service"
+ ],
+ "Digital Services": [
+  "Website design and development",
+  "Business website updates",
+  "Digital business profiles",
+  "Online forms and digital documents",
+  "Basic digital business solutions",
+  "Website content preparation",
+  "Digital administration support",
+  "Other Digital service"
+ ],
+ "Research & Academic Support": [
+  "Research proposal support and formatting",
+  "Thesis and dissertation support",
+  "Research project support",
+  "Secondary and tertiary assignment support",
+  "Questionnaire preparation",
+  "Data entry and cleaning",
+  "Survey data analysis support",
+  "Report editing and formatting",
+  "Referencing and bibliography assistance",
+  "Presentation preparation",
+  "Other Research & Academic service"
+ ],
+ "Document Services": [
+  "Typing and transcription",
+  "Document editing and proofreading",
+  "Word document formatting",
+  "PDF editing and preparation",
+  "PDF to Word conversion",
+  "PDF merging, splitting and compression",
+  "Excel spreadsheet preparation",
+  "PowerPoint presentation design",
+  "Business letters and reports",
+  "Other Document service"
+ ],
+ "Payroll Services": [
+  "Payroll preparation support",
+  "Payroll calculations and schedules",
+  "Payslip preparation",
+  "Payroll records management",
+  "Payroll reports",
+  "Other Payroll service"
+ ],
+ "HR & Administration Services": [
+  "Employee records administration",
+  "HR documentation support",
+  "Leave and attendance schedules",
+  "Staff records and filing",
+  "Administrative reports",
+  "General office administration support",
+  "Other HR & Administration service"
+ ],
+ "Business & Financial Consultancy": [
+  "Business advisory support",
+  "Financial planning assistance",
+  "Budgeting and cost analysis",
+  "Business performance analysis",
+  "Investment proposal preparation",
+  "Management reporting support",
+  "Business growth planning",
+  "Other Business & Financial Consultancy service"
+ ]
+};
+
+const requestCategorySelect = document.getElementById("requestCategory");
+const requestServiceSelect = document.getElementById("requestService");
+
+function updateRequestServiceOptions() {
+ const category = requestCategorySelect.value;
+ requestServiceSelect.replaceChildren();
+ const placeholder = document.createElement("option");
+ placeholder.value = "";
+ placeholder.textContent = category ? "Select the service you require" : "First select a service category";
+ requestServiceSelect.appendChild(placeholder);
+ const services = mdaServicesByCategory[category] || [];
+ services.forEach(service => {
+  const option = document.createElement("option");
+  option.value = service;
+  option.textContent = service;
+  requestServiceSelect.appendChild(option);
+ });
+ requestServiceSelect.disabled = services.length === 0;
+ requestServiceSelect.required = true;
+}
+requestCategorySelect.addEventListener("change", updateRequestServiceOptions);
+document.getElementById("serviceRequestForm").addEventListener("reset", () => {
+ setTimeout(updateRequestServiceOptions, 0);
+});
+updateRequestServiceOptions();
+
 function setMessage(id,text){const el=document.getElementById(id);if(el)el.textContent=text;}
 
 document.getElementById("profileForm").addEventListener("submit",async function(e){
