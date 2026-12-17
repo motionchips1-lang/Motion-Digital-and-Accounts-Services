@@ -130,6 +130,7 @@ function requestQuote(method){
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const SUPABASE_URL="https://quvudoqvodezpwcveoos.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hVLiFwo0TixpCC7qOYeYyA_ieaud3Ek";
@@ -399,6 +400,441 @@ async function loadAdminDashboard(){
 function mdaMoney(value,currency){
  const n=Number(value||0);return (currency||"USD")==="ZWG"?"ZWG "+n.toFixed(2):"USD "+n.toFixed(2);
 }
+  
+// ---------------- MDA BRANDED PDF EXPORT ----------------
+
+function mdaPdfText(doc, text, x, y, maxWidth, lineHeight = 5) {
+    const lines = doc.splitTextToSize(String(text ?? ""), maxWidth);
+    for (const line of lines) {
+        if (y > 275) {
+            doc.addPage();
+            y = 20;
+        }
+        doc.text(line, x, y);
+        y += lineHeight;
+    }
+    return y;
+}
+
+async function mdaPdfLogo() {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                canvas.getContext("2d").drawImage(img, 0, 0);
+                resolve(canvas.toDataURL("image/png"));
+            } catch (e) {
+                resolve(null);
+            }
+        };
+        img.onerror = () => resolve(null);
+        img.src = "mda-logo.png";
+    });
+}
+
+
+function mdaPdfHeader(doc, documentType, reference) {
+    doc.setFillColor(9, 41, 87);
+    doc.rect(0, 0, 210, 39, "F");
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text("MOTION DIGITAL & ACCOUNTS SERVICES", 57, 13);
+
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Your Business. Our Priority.", 57, 20);
+    doc.text("WhatsApp: +263 788 915 666 | Tel: +263 789 978 466", 57, 27);
+    doc.text("Email: motionchips1@gmail.com | Mutare, Zimbabwe", 57, 33);
+
+    doc.setTextColor(9, 41, 87);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(17);
+    doc.text(documentType.toUpperCase(), 14, 51);
+
+    doc.setFontSize(10);
+    doc.text("Reference: " + (reference || "Not available"), 14, 59);
+
+    doc.setDrawColor(245, 189, 40);
+    doc.setLineWidth(1.2);
+    doc.line(14, 64, 196, 64);
+}
+
+function mdaPdfFooter(doc) {
+    const pages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(245, 189, 40);
+        doc.line(14, 284, 196, 284);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(90, 100, 115);
+        doc.text("Motion Digital & Accounts Services | Confidential Client Document", 14, 290);
+        doc.text("Page " + i + " of " + pages, 196, 290, { align: "right" });
+    }
+}
+
+function mdaPdfSave(doc, filename) {
+    mdaPdfFooter(doc);
+    doc.save(filename.replace(/[^a-zA-Z0-9._-]/g, "_") + ".pdf");
+}
+
+async function downloadMdaQuotationPDF(quotationId) {
+    try {
+        if (!window.jspdf?.jsPDF) {
+            alert("The PDF library has not loaded. Please refresh the page and try again.");
+            return;
+        }
+
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) {
+            alert("Please log in again to download this quotation.");
+            return;
+        }
+
+        const { data: quote, error } = await supabaseClient
+            .from("quotations")
+            .select("id,quote_number,client_id,request_id,currency,subtotal,discount,total,deposit_required,balance_due,status,issue_date,expiry_date,notes,created_at")
+            .eq("id", quotationId)
+            .single();
+
+        if (error || !quote) throw error || new Error("Quotation not found.");
+
+        const isAdmin = await checkMdaAdmin();
+        if (!isAdmin && quote.client_id !== user.id) {
+            throw new Error("You are not authorised to download this quotation.");
+        }
+
+        const [profileResult, requestResult, itemsResult] = await Promise.all([
+            supabaseClient.from("profiles")
+                .select("full_name,email,phone,whatsapp,address,country,client_number")
+                .eq("id", quote.client_id).single(),
+            supabaseClient.from("service_requests")
+                .select("service_name,service_category,description")
+                .eq("id", quote.request_id).single(),
+            supabaseClient.from("quotation_items")
+                .select("description,quantity,unit_price,line_total")
+                .eq("quotation_id", quote.id)
+        ]);
+
+        if (profileResult.error) throw profileResult.error;
+        if (itemsResult.error) throw itemsResult.error;
+
+        const profile = profileResult.data || {};
+        const request = requestResult.data || {};
+        const items = itemsResult.data || [];
+
+        const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+        const logo = await mdaPdfLogo();
+
+        if (logo) doc.addImage(logo, "PNG", 14, 4, 30, 30);
+        mdaPdfHeader(doc, "Quotation", quote.quote_number);
+
+        let y = 73;
+        doc.setFontSize(10);
+        doc.setTextColor(23, 36, 58);
+        doc.setFont("helvetica", "bold");
+        doc.text("CLIENT DETAILS", 14, y);
+        y += 7;
+        doc.setFont("helvetica", "normal");
+
+        const clientLines = [
+            "Client: " + (profile.full_name || "Client"),
+            "Client Number: " + (profile.client_number || "Not available"),
+            "Email: " + (profile.email || ""),
+            "Phone: " + (profile.phone || ""),
+            "Address: " + [profile.address, profile.country].filter(Boolean).join(", ")
+        ];
+
+        for (const line of clientLines) {
+            y = mdaPdfText(doc, line, 14, y, 180);
+        }
+
+        y += 4;
+        doc.setFont("helvetica", "bold");
+        doc.text("QUOTATION DETAILS", 14, y);
+        y += 7;
+        doc.setFont("helvetica", "normal");
+
+        y = mdaPdfText(doc, "Service: " + (request.service_name || request.service_category || "Service"), 14, y, 180);
+        y = mdaPdfText(doc, "Status: " + (quote.status || "Not specified"), 14, y, 180);
+        y = mdaPdfText(doc, "Issue date: " + (quote.issue_date || "Not specified"), 14, y, 180);
+        y = mdaPdfText(doc, "Expiry date: " + (quote.expiry_date || "Not specified"), 14, y, 180);
+        y += 5;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFillColor(9, 41, 87);
+        doc.setTextColor(255, 255, 255);
+        doc.rect(14, y - 5, 182, 9, "F");
+        doc.text("Description", 17, y + 1);
+        doc.text("Qty", 125, y + 1, { align: "right" });
+        doc.text("Unit Price", 158, y + 1, { align: "right" });
+        doc.text("Total", 193, y + 1, { align: "right" });
+        y += 11;
+
+        doc.setTextColor(23, 36, 58);
+        doc.setFont("helvetica", "normal");
+
+        for (const item of items) {
+            if (y > 265) {
+                doc.addPage();
+                y = 20;
+            }
+            const descriptionLines = doc.splitTextToSize(item.description || "", 100);
+            const rowHeight = Math.max(7, descriptionLines.length * 5);
+            doc.text(descriptionLines, 17, y);
+            doc.text(String(item.quantity ?? 0), 125, y, { align: "right" });
+            doc.text(mdaMoney(item.unit_price, quote.currency), 158, y, { align: "right" });
+            doc.text(mdaMoney(item.line_total, quote.currency), 193, y, { align: "right" });
+            y += rowHeight + 2;
+            doc.setDrawColor(220, 226, 235);
+            doc.line(14, y - 2, 196, y - 2);
+        }
+
+        y += 5;
+        const totals = [
+            ["Subtotal", quote.subtotal],
+            ["Discount", quote.discount],
+            ["Quotation Total", quote.total],
+            ["50% Deposit Required", quote.deposit_required],
+            ["Balance Due", quote.balance_due]
+        ];
+
+        for (const [label, value] of totals) {
+            if (y > 270) {
+                doc.addPage();
+                y = 20;
+            }
+            doc.setFont("helvetica", label === "Quotation Total" ? "bold" : "normal");
+            doc.text(label, 125, y);
+            doc.text(mdaMoney(value, quote.currency), 193, y, { align: "right" });
+            y += 7;
+        }
+
+        if (quote.notes) {
+            y += 5;
+            doc.setFont("helvetica", "bold");
+            doc.text("NOTES / TERMS", 14, y);
+            y += 6;
+            doc.setFont("helvetica", "normal");
+            y = mdaPdfText(doc, quote.notes, 14, y, 180);
+        }
+
+        y += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Payment terms", 14, y);
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        mdaPdfText(doc, "A 50% deposit is required before work commences. The remaining balance is payable before final deliverables are released.", 14, y, 180);
+
+        mdaPdfSave(doc, "MDA_Quotation_" + (quote.quote_number || quote.id));
+    } catch (error) {
+        console.error("Quotation PDF error:", error);
+        alert("Unable to generate quotation PDF: " + (error.message || error));
+    }
+}
+
+async function downloadMdaInvoicePDF(invoiceId) {
+    try {
+        if (!window.jspdf?.jsPDF) {
+            alert("The PDF library has not loaded. Please refresh the page and try again.");
+            return;
+        }
+
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) {
+            alert("Please log in again to download this invoice.");
+            return;
+        }
+
+        const { data: invoice, error } = await supabaseClient
+            .from("invoices")
+            .select("id,invoice_number,client_id,quotation_id,currency,subtotal,discount,total,status,issue_date,due_date,created_at")
+            .eq("id", invoiceId)
+            .single();
+
+        if (error || !invoice) throw error || new Error("Invoice not found.");
+
+        const isAdmin = await checkMdaAdmin();
+        if (!isAdmin && invoice.client_id !== user.id) {
+            throw new Error("You are not authorised to download this invoice.");
+        }
+
+        const [profileResult, paymentsResult, quoteResult] = await Promise.all([
+            supabaseClient.from("profiles")
+                .select("full_name,email,phone,address,country,client_number")
+                .eq("id", invoice.client_id).single(),
+            supabaseClient.from("payments")
+                .select("amount,currency,payment_method,payment_reference,status,created_at,verified_at")
+                .eq("invoice_id", invoice.id).order("created_at", { ascending: true }),
+            supabaseClient.from("quotations")
+                .select("id,request_id,deposit_required")
+                .eq("id", invoice.quotation_id).maybeSingle()
+        ]);
+
+        if (profileResult.error) throw profileResult.error;
+        if (paymentsResult.error) throw paymentsResult.error;
+
+        const profile = profileResult.data || {};
+        const payments = paymentsResult.data || [];
+        const quote = quoteResult.data || {};
+        let items = [];
+        let request = {};
+
+        if (invoice.quotation_id) {
+            const [itemsResult, requestResult] = await Promise.all([
+                supabaseClient.from("quotation_items")
+                    .select("description,quantity,unit_price,line_total")
+                    .eq("quotation_id", invoice.quotation_id),
+                quote.request_id
+                    ? supabaseClient.from("service_requests")
+                        .select("service_name,service_category")
+                        .eq("id", quote.request_id).maybeSingle()
+                    : Promise.resolve({ data: null, error: null })
+            ]);
+            if (itemsResult.error) throw itemsResult.error;
+            items = itemsResult.data || [];
+            request = requestResult.data || {};
+        }
+
+        const verified = payments
+            .filter(p => p.status === "Verified")
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const pending = payments
+            .filter(p => p.status === "Pending Verification")
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const outstanding = Math.max(0, Number(invoice.total || 0) - verified);
+
+        const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+        const logo = await mdaPdfLogo();
+
+        if (logo) doc.addImage(logo, "PNG", 14, 4, 30, 30);
+        mdaPdfHeader(doc, "Invoice", invoice.invoice_number);
+
+        let y = 73;
+        doc.setFontSize(10);
+        doc.setTextColor(23, 36, 58);
+        doc.setFont("helvetica", "bold");
+        doc.text("CLIENT DETAILS", 14, y);
+        y += 7;
+        doc.setFont("helvetica", "normal");
+
+        const clientLines = [
+            "Client: " + (profile.full_name || "Client"),
+            "Client Number: " + (profile.client_number || "Not available"),
+            "Email: " + (profile.email || ""),
+            "Phone: " + (profile.phone || ""),
+            "Address: " + [profile.address, profile.country].filter(Boolean).join(", ")
+        ];
+        for (const line of clientLines) {
+            y = mdaPdfText(doc, line, 14, y, 180);
+        }
+
+        y += 4;
+        doc.setFont("helvetica", "bold");
+        doc.text("INVOICE DETAILS", 14, y);
+        y += 7;
+        doc.setFont("helvetica", "normal");
+        y = mdaPdfText(doc, "Service: " + (request.service_name || request.service_category || "Professional services"), 14, y, 180);
+        y = mdaPdfText(doc, "Issue date: " + (invoice.issue_date || "Not specified"), 14, y, 180);
+        y = mdaPdfText(doc, "Due date: " + (invoice.due_date || "Not specified"), 14, y, 180);
+        y = mdaPdfText(doc, "Invoice status: " + (invoice.status || "Not specified"), 14, y, 180);
+        y += 5;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFillColor(9, 41, 87);
+        doc.setTextColor(255, 255, 255);
+        doc.rect(14, y - 5, 182, 9, "F");
+        doc.text("Description", 17, y + 1);
+        doc.text("Qty", 125, y + 1, { align: "right" });
+        doc.text("Unit Price", 158, y + 1, { align: "right" });
+        doc.text("Total", 193, y + 1, { align: "right" });
+        y += 11;
+
+        doc.setTextColor(23, 36, 58);
+        doc.setFont("helvetica", "normal");
+
+        if (items.length) {
+            for (const item of items) {
+                if (y > 265) {
+                    doc.addPage();
+                    y = 20;
+                }
+                const lines = doc.splitTextToSize(item.description || "", 100);
+                doc.text(lines, 17, y);
+                doc.text(String(item.quantity ?? 0), 125, y, { align: "right" });
+                doc.text(mdaMoney(item.unit_price, invoice.currency), 158, y, { align: "right" });
+                doc.text(mdaMoney(item.line_total, invoice.currency), 193, y, { align: "right" });
+                y += Math.max(7, lines.length * 5) + 2;
+                doc.setDrawColor(220, 226, 235);
+                doc.line(14, y - 2, 196, y - 2);
+            }
+        } else {
+            y = mdaPdfText(doc, "Professional services as agreed.", 17, y, 175);
+        }
+
+        y += 5;
+        const totals = [
+            ["Subtotal", invoice.subtotal],
+            ["Discount", invoice.discount],
+            ["Invoice Total", invoice.total],
+            ["Deposit Required", quote.deposit_required ?? Number(invoice.total || 0) * 0.5],
+            ["Verified Payments", verified],
+            ["Pending Verification", pending],
+            ["Outstanding Balance", outstanding]
+        ];
+
+        for (const [label, value] of totals) {
+            if (y > 270) {
+                doc.addPage();
+                y = 20;
+            }
+            doc.setFont("helvetica", label === "Outstanding Balance" ? "bold" : "normal");
+            doc.text(label, 125, y);
+            doc.text(mdaMoney(value, invoice.currency), 193, y, { align: "right" });
+            y += 7;
+        }
+
+        y += 6;
+        doc.setFont("helvetica", "bold");
+        doc.text("PAYMENT HISTORY", 14, y);
+        y += 7;
+        doc.setFont("helvetica", "normal");
+
+        if (!payments.length) {
+            y = mdaPdfText(doc, "No payments have been submitted.", 14, y, 180);
+        } else {
+            for (const payment of payments) {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                const details = (payment.created_at ? new Date(payment.created_at).toLocaleDateString() : "Date unavailable")
+                    + " | " + mdaMoney(payment.amount, payment.currency || invoice.currency)
+                    + " | " + (payment.payment_method || "Method not specified")
+                    + " | " + (payment.status || "Unknown status")
+                    + (payment.payment_reference ? " | Ref: " + payment.payment_reference : "");
+                y = mdaPdfText(doc, details, 14, y, 180);
+            }
+        }
+
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        mdaPdfText(doc, "Thank you for choosing Motion Digital & Accounts Services.", 14, y, 180);
+
+        mdaPdfSave(doc, "MDA_Invoice_" + (invoice.invoice_number || invoice.id));
+    } catch (error) {
+        console.error("Invoice PDF error:", error);
+        alert("Unable to generate invoice PDF: " + (error.message || error));
+    }
+}
+
 function addAdminQuoteItem(description="",quantity="1",unitPrice=""){
  const host=document.getElementById("adminQuoteItems");if(!host)return;
  if(host.children.length>=40){setMessage("adminQuotationMessage","A quotation can contain no more than 40 items.");return;}
@@ -492,6 +928,12 @@ async function loadAdminInvoices(){
  for(const inv of invoices){
   const card=document.createElement("article");card.className="invoice-card";
   const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
+   const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Invoice PDF";
+pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
+card.appendChild(pdfButton);
   const client=clients.find(c=>c.id===inv.client_id),quote=quotes.find(q=>q.id===inv.quotation_id);
   const invoicePayments=payments.filter(p=>p.invoice_id===inv.id);
   const verified=invoicePayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -521,6 +963,12 @@ async function loadAdminInvoices(){
    const p3=document.createElement("p");p3.textContent="Submitted: "+(payment.created_at?new Date(payment.created_at).toLocaleString():"Unknown")+(payment.verified_at?" | Reviewed: "+new Date(payment.verified_at).toLocaleString():"");entry.appendChild(p3);
    if(payment.status==="Pending Verification"){
     const actions=document.createElement("div");actions.className="invoice-actions";
+     const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Quotation PDF";
+pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
+actions.appendChild(pdfButton);
     [["Verify Payment","Verified"],["Reject Payment","Rejected"]].forEach(([label,decision])=>{
      const button=document.createElement("button");button.type="button";button.className=decision==="Verified"?"btn btn-blue":"btn";button.textContent=label;
      button.addEventListener("click",async()=>{
@@ -563,6 +1011,18 @@ async function loadClientInvoices(){
  for(const inv of invoices){
   const card=document.createElement("article");card.className="invoice-card";
   const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
+   const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Invoice PDF";
+pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
+card.appendChild(pdfButton);
+   const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Invoice PDF";
+pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
+card.appendChild(pdfButton);
   const relatedPayments=payments.filter(p=>p.invoice_id===inv.id);
   const verified=relatedPayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
   const pending=relatedPayments.filter(p=>p.status==="Pending Verification").reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -620,6 +1080,12 @@ async function loadClientQuotations(){
  const {data:requests}=await supabaseClient.from("service_requests").select("id,service_name,service_category").eq("client_id",user.id);
  for(const q of quotes){const card=document.createElement("div");card.className="quote-card";const title=document.createElement("h4");title.textContent=(q.quote_number||"Quotation")+" — "+q.status;card.appendChild(title);
  const request=(requests||[]).find(r=>r.id===q.request_id);
+                        const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Quotation PDF";
+pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
+card.appendChild(pdfButton);
  [["Service: ",request?.service_name||request?.service_category||"Service request"],["Issued: ",q.issue_date||"Not available"],["Expires: ",q.expiry_date||"Not specified"],["Subtotal: ",mdaMoney(q.subtotal,q.currency)],["Discount: ",mdaMoney(q.discount,q.currency)],["Total: ",mdaMoney(q.total,q.currency)],["Deposit required (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance due: ",mdaMoney(q.balance_due,q.currency)],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
  const {data:items,error:itemError}=await supabaseClient.from("quotation_items").select("description,quantity,unit_price,line_total").eq("quotation_id",q.id);
  if(itemError){const p=document.createElement("p");p.textContent="Unable to load quotation items: "+itemError.message;card.appendChild(p);}else{const heading=document.createElement("strong");heading.textContent="Items";card.appendChild(heading);(items||[]).forEach(item=>{const p=document.createElement("p");p.textContent=item.description+" — "+item.quantity+" × "+mdaMoney(item.unit_price,q.currency)+" = "+mdaMoney(item.line_total,q.currency);card.appendChild(p);});}
