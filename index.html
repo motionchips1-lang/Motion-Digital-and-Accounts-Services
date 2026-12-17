@@ -899,6 +899,12 @@ async function loadAdminQuotations(){
  const client=(clients||[]).find(c=>c.id===q.client_id),request=(requests||[]).find(r=>r.id===q.request_id);
  [["Client: ",client?.full_name||"Unknown"],["Service: ",request?.service_name||request?.service_category||"Service request"],["Total: ",mdaMoney(q.total,q.currency)],["Deposit (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance: ",mdaMoney(q.balance_due,q.currency)],["Expiry: ",q.expiry_date||"Not specified"],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
  const actions=document.createElement("div");actions.className="quote-actions";
+                        const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Quotation PDF";
+pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
+actions.appendChild(pdfButton);
  if(q.status==="Draft"){const issue=document.createElement("button");issue.type="button";issue.className="btn btn-blue";issue.textContent="Issue Quotation";issue.addEventListener("click",async()=>{issue.disabled=true;const {error}=await supabaseClient.rpc("mda_admin_issue_quotation",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to issue quotation: "+error.message);issue.disabled=false;return;}setMessage("adminQuotationMessage","Quotation issued successfully.");await loadAdminQuotations();});actions.appendChild(issue);}
  if(q.status==="Accepted"){const invoiceButton=document.createElement("button");invoiceButton.type="button";invoiceButton.className="btn";invoiceButton.textContent="Create Invoice";invoiceButton.addEventListener("click",async()=>{invoiceButton.disabled=true;invoiceButton.textContent="Creating...";const {data,error}=await supabaseClient.rpc("mda_admin_create_invoice",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to create invoice: "+error.message);invoiceButton.disabled=false;invoiceButton.textContent="Create Invoice";return;}setMessage("adminQuotationMessage","Invoice created successfully."+(data?" Reference: "+(typeof data==="string"?data:JSON.stringify(data)):""));invoiceButton.textContent="Invoice Created";await loadAdminInvoices();});actions.appendChild(invoiceButton);}
  if(actions.children.length)card.appendChild(actions);list.appendChild(card);
@@ -963,12 +969,6 @@ card.appendChild(pdfButton);
    const p3=document.createElement("p");p3.textContent="Submitted: "+(payment.created_at?new Date(payment.created_at).toLocaleString():"Unknown")+(payment.verified_at?" | Reviewed: "+new Date(payment.verified_at).toLocaleString():"");entry.appendChild(p3);
    if(payment.status==="Pending Verification"){
     const actions=document.createElement("div");actions.className="invoice-actions";
-     const pdfButton=document.createElement("button");
-pdfButton.type="button";
-pdfButton.className="btn btn-blue";
-pdfButton.textContent="Download Quotation PDF";
-pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
-actions.appendChild(pdfButton);
     [["Verify Payment","Verified"],["Reject Payment","Rejected"]].forEach(([label,decision])=>{
      const button=document.createElement("button");button.type="button";button.className=decision==="Verified"?"btn btn-blue":"btn";button.textContent=label;
      button.addEventListener("click",async()=>{
@@ -1011,12 +1011,6 @@ async function loadClientInvoices(){
  for(const inv of invoices){
   const card=document.createElement("article");card.className="invoice-card";
   const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
-   const pdfButton=document.createElement("button");
-pdfButton.type="button";
-pdfButton.className="btn btn-blue";
-pdfButton.textContent="Download Invoice PDF";
-pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
-card.appendChild(pdfButton);
    const pdfButton=document.createElement("button");
 pdfButton.type="button";
 pdfButton.className="btn btn-blue";
