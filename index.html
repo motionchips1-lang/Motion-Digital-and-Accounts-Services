@@ -27,7 +27,7 @@ section{padding:55px 6%}.section-title{text-align:center;color:var(--navy);font-
 #serviceRequestsBox{background:#fff;color:#17243a}#serviceRequestsBox h3,#serviceRequestsBox label,#serviceRequestsBox p{color:#17243a}
 #adminDashboardBox{max-width:1100px}#adminDashboardBox .service-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}#adminDashboardBox .service-card h2{color:#092957;font-size:32px;font-weight:800}
 #adminClientsList,#adminRequestsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:15px}
-.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
+.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.statement-box{background:#f8faff;border:1px solid #d5deea;border-radius:9px;padding:14px}.statement-box h4{margin:0 0 8px;color:#092957}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
 .contact{background:var(--light);text-align:center}.contact a{color:var(--blue);font-weight:bold;text-decoration:none}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;max-width:850px;margin:25px auto}.contact-item{background:white;padding:18px;border-radius:9px}
 footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-size:13px}footer a{color:var(--gold)}.float-wa{position:fixed;bottom:18px;right:18px;background:#168b50;color:white;padding:13px 17px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #555;z-index:10}
 @media(max-width:600px){header{justify-content:center;text-align:center}nav{justify-content:center;gap:12px}.hero{padding:60px 17px}section{padding:42px 5%}.section-title{font-size:26px}.portal-box{padding:18px}#adminDashboardBox{width:calc(100% - 20px)}}
@@ -175,7 +175,7 @@ function showPortalForm(formName){
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
  if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();loadClientInvoices();}
- if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();}
+ if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();loadFinancialReports();}
 }
 window.showPortalForm=showPortalForm;
 
@@ -456,7 +456,7 @@ async function loadAdminDashboard(){
   card.append(label,select,save);requestsList.appendChild(card);
  });
  message.textContent="Dashboard loaded successfully.";
- await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();await loadAdminDocuments();
+ await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();await loadAdminDocuments();await loadFinancialReports();
 }
 
 // ---------------- MDA QUOTATION MANAGEMENT ----------------
@@ -1106,6 +1106,7 @@ async function loadAdminInvoices(){
       if(error){if(message)message.textContent="Unable to "+decision.toLowerCase()+" payment: "+error.message;button.disabled=false;button.textContent=label;return;}
       if(message)message.textContent="Payment "+decision.toLowerCase()+" successfully. Invoice balances and status have been refreshed.";
       await loadAdminInvoices();
+      await loadFinancialReports();
      });actions.appendChild(button);
     });
     entry.appendChild(actions);
@@ -1371,6 +1372,204 @@ document.getElementById("clientDocumentUploadForm")?.addEventListener("submit",a
  this.reset();
  setMessage("clientDocumentsMessage","Document uploaded successfully.");
  await loadClientDocuments();
+});
+
+// ---------------- MDA FINANCIAL REPORTS & STATEMENTS ----------------
+let mdaRevenueChartInstance = null;
+let mdaCashChartInstance = null;
+let mdaLatestStatementSnapshot = null;
+
+function mdaFilterByPeriod(items, months, dateField) {
+ const m = Number(months || 0);
+ if (!m) return items || [];
+ const cutoff = new Date();
+ cutoff.setMonth(cutoff.getMonth() - m);
+ return (items || []).filter(item => {
+  const raw = item?.[dateField];
+  if (!raw) return true;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? true : d >= cutoff;
+ });
+}
+
+async function loadFinancialReports() {
+ const kpisHost = document.getElementById("reportsKpis");
+ const chartsHost = document.getElementById("reportsCharts");
+ const statementsHost = document.getElementById("statementsHost");
+ const entriesHost = document.getElementById("entriesList");
+ if (!kpisHost || !chartsHost || !statementsHost || !entriesHost) return;
+ if (!(await checkMdaAdmin())) return;
+
+ const currency = document.getElementById("reportCurrency")?.value || "USD";
+ const months = Number(document.getElementById("reportRange")?.value || 12);
+ setMessage("reportsMessage", "Loading financial reports and statements...");
+
+ const [invoicesRes, paymentsRes, entriesRes] = await Promise.all([
+  supabaseClient.from("invoices").select("id,currency,total,status,issue_date,created_at").eq("currency", currency),
+  supabaseClient.from("payments").select("id,amount,currency,status,verified_at,created_at").eq("currency", currency).eq("status", "Verified"),
+  supabaseClient.from("statement_entries").select("id,entry_date,kind,category,description,amount,currency,created_at").eq("currency", currency).order("entry_date", { ascending: false })
+ ]);
+
+ if (invoicesRes.error || paymentsRes.error) {
+  setMessage("reportsMessage", "Unable to load invoice/payment totals: " + (invoicesRes.error?.message || paymentsRes.error?.message));
+  return;
+ }
+
+ const invoices = mdaFilterByPeriod(invoicesRes.data || [], months, "issue_date");
+ const verifiedPayments = mdaFilterByPeriod(paymentsRes.data || [], months, "verified_at");
+ const entries = entriesRes.error ? [] : mdaFilterByPeriod(entriesRes.data || [], months, "entry_date");
+
+ const revenue = invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+ const verifiedCashIn = verifiedPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+ const expenses = entries.filter(e => e.kind === "Expense").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const assets = entries.filter(e => e.kind === "Asset Purchase").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const ownerCapital = entries.filter(e => e.kind === "Owner Capital").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const ownerDrawings = entries.filter(e => e.kind === "Owner Drawings").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const loanReceived = entries.filter(e => e.kind === "Loan Received").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const loanRepayment = entries.filter(e => e.kind === "Loan Repayment").reduce((s, e) => s + Number(e.amount || 0), 0);
+
+ const netIncome = revenue - expenses;
+ const netCashFlow = verifiedCashIn + ownerCapital + loanReceived - expenses - assets - ownerDrawings - loanRepayment;
+ const receivables = Math.max(0, revenue - verifiedCashIn);
+
+ kpisHost.replaceChildren();
+ [
+  ["Invoiced Revenue", mdaMoney(revenue, currency)],
+  ["Verified Cash Received", mdaMoney(verifiedCashIn, currency)],
+  ["Recorded Expenses", mdaMoney(expenses, currency)],
+  ["Net Income", mdaMoney(netIncome, currency)]
+ ].forEach(([label, val]) => {
+  const card = document.createElement("div");
+  card.className = "service-card";
+  const h3 = document.createElement("h3"); h3.textContent = label;
+  const h2 = document.createElement("h2"); h2.textContent = val;
+  card.append(h3, h2);
+  kpisHost.appendChild(card);
+ });
+
+ chartsHost.replaceChildren();
+ if (window.Chart) {
+  const c1 = document.createElement("canvas"); c1.style.maxHeight = "260px";
+  const c2 = document.createElement("canvas"); c2.style.maxHeight = "260px";
+  chartsHost.append(c1, c2);
+  if (mdaRevenueChartInstance) mdaRevenueChartInstance.destroy();
+  if (mdaCashChartInstance) mdaCashChartInstance.destroy();
+  mdaRevenueChartInstance = new window.Chart(c1, {
+   type: "bar",
+   data: {
+    labels: ["Revenue", "Expenses", "Net Income"],
+    datasets: [{ label: currency, data: [revenue, expenses, netIncome], backgroundColor: ["#0755D8", "#d97706", "#168b50"] }]
+   },
+   options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  mdaCashChartInstance = new window.Chart(c2, {
+   type: "bar",
+   data: {
+    labels: ["Verified Cash In", "Receivables", "Net Cash Flow"],
+    datasets: [{ label: currency, data: [verifiedCashIn, receivables, netCashFlow], backgroundColor: ["#092957", "#F5BD28", "#0755D8"] }]
+   },
+   options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+ }
+
+ mdaLatestStatementSnapshot = {
+  currency,
+  months,
+  revenue,
+  expenses,
+  netIncome,
+  verifiedCashIn,
+  assets,
+  ownerCapital,
+  ownerDrawings,
+  loanReceived,
+  loanRepayment,
+  netCashFlow,
+  receivables
+ };
+
+ statementsHost.replaceChildren();
+ const plBox = document.createElement("div"); plBox.className = "statement-box";
+ plBox.innerHTML = "<h4>Statement of Profit or Loss</h4><p>Revenue (Invoices): <strong>" + mdaMoney(revenue, currency) + "</strong></p><p>Expenses: <strong>" + mdaMoney(expenses, currency) + "</strong></p><p>Net Profit / (Loss): <strong>" + mdaMoney(netIncome, currency) + "</strong></p>";
+ const cfBox = document.createElement("div"); cfBox.className = "statement-box";
+ cfBox.innerHTML = "<h4>Cash Flow Summary</h4><p>Verified Cash In: <strong>" + mdaMoney(verifiedCashIn, currency) + "</strong></p><p>Owner Capital / Loans In: <strong>" + mdaMoney(ownerCapital + loanReceived, currency) + "</strong></p><p>Expenses / Assets / Drawings / Loans Out: <strong>" + mdaMoney(expenses + assets + ownerDrawings + loanRepayment, currency) + "</strong></p><p>Net Cash Flow: <strong>" + mdaMoney(netCashFlow, currency) + "</strong></p>";
+ const fpBox = document.createElement("div"); fpBox.className = "statement-box";
+ fpBox.innerHTML = "<h4>Position &amp; Equity Summary</h4><p>Receivables (Invoiced less Verified): <strong>" + mdaMoney(receivables, currency) + "</strong></p><p>Equipment / Assets Recorded: <strong>" + mdaMoney(assets, currency) + "</strong></p><p>Owner Capital less Drawings: <strong>" + mdaMoney(ownerCapital - ownerDrawings, currency) + "</strong></p>";
+ statementsHost.append(plBox, cfBox, fpBox);
+
+ entriesHost.replaceChildren();
+ if (!entries.length) {
+  entriesHost.textContent = entriesRes.error ? "Statement entries table not configured yet." : "No statement entries recorded for this selection.";
+ } else {
+  entries.forEach(item => {
+   const row = document.createElement("div");
+   row.className = "payment-entry";
+   row.textContent = (item.entry_date || "") + " | " + item.kind + (item.category ? " (" + item.category + ")" : "") + " | " + mdaMoney(item.amount, currency) + (item.description ? " — " + item.description : "");
+   entriesHost.appendChild(row);
+  });
+ }
+
+ setMessage("reportsMessage", "Reports updated (" + currency + ").");
+}
+window.loadFinancialReports = loadFinancialReports;
+
+document.getElementById("refreshReportsButton")?.addEventListener("click", loadFinancialReports);
+document.getElementById("reportCurrency")?.addEventListener("change", loadFinancialReports);
+document.getElementById("reportRange")?.addEventListener("change", loadFinancialReports);
+
+document.getElementById("statementEntryForm")?.addEventListener("submit", async function (e) {
+ e.preventDefault();
+ if (!(await checkMdaAdmin())) {
+  setMessage("statementsMessage", "Administrator access required.");
+  return;
+ }
+ const payload = {
+  entry_date: document.getElementById("stDate").value,
+  kind: document.getElementById("stKind").value,
+  category: document.getElementById("stCategory").value.trim() || null,
+  description: document.getElementById("stDesc").value.trim() || null,
+  amount: Number(document.getElementById("stAmount").value),
+  currency: document.getElementById("stCurrency").value
+ };
+ setMessage("statementsMessage", "Saving entry...");
+ const { error } = await supabaseClient.from("statement_entries").insert([payload]);
+ if (error) {
+  setMessage("statementsMessage", "Unable to save entry: " + error.message);
+  return;
+ }
+ this.reset();
+ setMessage("statementsMessage", "Statement entry saved.");
+ await loadFinancialReports();
+});
+
+document.getElementById("downloadStatementsPdfButton")?.addEventListener("click", async function () {
+ if (!window.jspdf?.jsPDF) {
+  alert("The PDF library has not loaded. Please refresh the page and try again.");
+  return;
+ }
+ if (!mdaLatestStatementSnapshot) await loadFinancialReports();
+ const s = mdaLatestStatementSnapshot;
+ if (!s) return;
+ const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+ const logo = await mdaPdfLogo();
+ mdaPdfHeader(doc, "Financial Statements", s.currency + " Statement");
+ if (logo) doc.addImage(logo, "PNG", 14, 9, 38, 24);
+ let y = 73;
+ doc.setFontSize(10);
+ doc.setTextColor(23, 36, 58);
+ const rows = [
+  ["Currency: ", s.currency],
+  ["Invoiced Revenue: ", mdaMoney(s.revenue, s.currency)],
+  ["Recorded Expenses: ", mdaMoney(s.expenses, s.currency)],
+  ["Net Profit / (Loss): ", mdaMoney(s.netIncome, s.currency)],
+  ["Verified Cash Received: ", mdaMoney(s.verifiedCashIn, s.currency)],
+  ["Net Cash Flow: ", mdaMoney(s.netCashFlow, s.currency)],
+  ["Receivables Balance: ", mdaMoney(s.receivables, s.currency)]
+ ];
+ for (const [k, v] of rows) {
+  y = mdaPdfText(doc, k + v, 14, y, 180);
+ }
+ mdaPdfSave(doc, "MDA_Financial_Statements_" + s.currency);
 });
 </script>
 </body>
