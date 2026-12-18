@@ -124,6 +124,7 @@ footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-s
 <div id="reportsCharts"></div>
   <hr>
 <h3>Financial Statements</h3>
+  <button class="btn btn-blue" type="button" id="downloadStatementsPdfButton">Download Statements PDF</button>
 <p>Uses the Currency and Period selected above. Revenue is invoices issued, and cash is verified payments. Record business costs and owner transactions below so the statements are complete.</p>
 <form id="statementEntryForm">
 <label for="stDate">Date</label><input id="stDate" type="date" required>
@@ -1636,6 +1637,7 @@ function renderStatements(){
   card.appendChild(table);host.appendChild(card);
  };
  stmt("Income Statement",label,isRows);
+   mdaStmtExport={cur,label,asAt:now.toLocaleDateString(),isRows,cfRows,bsRows};
  stmt("Cash Flow Statement",label,cfRows);
  stmt("Balance Sheet","As at "+now.toLocaleDateString(),bsRows);
  const note=document.createElement("p");note.className="st-note";note.textContent="Simplified statements: no depreciation, tax or unpaid expenses. Figures depend on the entries recorded above.";host.appendChild(note);
@@ -1676,6 +1678,60 @@ document.getElementById("reportRange").addEventListener("change",renderStatement
 const mdaLoadReportsOriginal=loadFinancialReports;
 loadFinancialReports=async function(){await mdaLoadReportsOriginal();await loadStatements();};
 window.loadFinancialReports=loadFinancialReports;
+// ---------------- MDA STATEMENTS PDF ----------------
+let mdaStmtExport=null;
+
+async function downloadStatementsPDF(){
+ const x=mdaStmtExport;
+ if(!x){alert("Please load the statements first, then try again.");return;}
+ if(!window.jspdf?.jsPDF){alert("The PDF library has not loaded. Please refresh the page and try again.");return;}
+ try{
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const logo=await mdaPdfLogo();
+  const stamp=new Date().toISOString().slice(0,10);
+  mdaPdfHeader(doc,"Financial Statements","MDA-FS-"+x.cur+"-"+stamp);
+  if(logo)doc.addImage(logo,"PNG",14,9,38,24);
+  const fmt=v=>v<0?"("+mdaMoney(-v,x.cur)+")":mdaMoney(v,x.cur);
+  let y=73;
+
+  const section=(title,sub,rows,newPage)=>{
+   if(newPage){doc.addPage();y=20;}
+   doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(9,41,87);
+   doc.text(title+" ("+x.cur+")",14,y);y+=6;
+   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90,100,115);
+   doc.text(sub,14,y);y+=8;
+   doc.setFontSize(10);
+   for(const [label,v,cls] of rows){
+    if(y>268){doc.addPage();y=20;}
+    if(cls==="st-h"){doc.setFillColor(238,243,250);doc.rect(14,y-4.8,182,7,"F");doc.setFont("helvetica","bold");doc.setTextColor(9,41,87);}
+    else if(cls==="st-t"){doc.setDrawColor(9,41,87);doc.setLineWidth(.4);doc.line(14,y-4.8,196,y-4.8);doc.setFont("helvetica","bold");doc.setTextColor(23,36,58);}
+    else{doc.setFont("helvetica","normal");doc.setTextColor(23,36,58);}
+    const text=v===null?"":(typeof v==="number"?fmt(v):String(v));
+    if(typeof v==="string"&&text.length>28){
+     doc.text(label,20,y);y+=6;y=mdaPdfText(doc,text,20,y,170);y+=1;continue;
+    }
+    doc.text(label,cls==="st-in"?20:16,y);
+    if(text)doc.text(text,194,y,{align:"right"});
+    y+=7;
+   }
+  };
+
+  section("Income Statement",x.label,x.isRows,false);
+  section("Cash Flow Statement",x.label,x.cfRows,true);
+  section("Balance Sheet","As at "+x.asAt,x.bsRows,true);
+
+  y+=6;
+  if(y>262){doc.addPage();y=20;}
+  doc.setFont("helvetica","italic");doc.setFontSize(8);doc.setTextColor(90,100,115);
+  mdaPdfText(doc,"Simplified management statements (unaudited). They do not include depreciation, tax or unpaid expenses, and depend on the entries recorded in the MDA system.",14,y,180,4);
+
+  mdaPdfSave(doc,"MDA_Financial_Statements_"+x.cur+"_"+stamp);
+ }catch(err){
+  console.error("Statements PDF error:",err);
+  alert("Unable to generate the statements PDF: "+(err.message||err));
+ }
+}
+document.getElementById("downloadStatementsPdfButton").addEventListener("click",downloadStatementsPDF);
   
 // MDA AUTOMATIC IDLE SESSION TIMEOUT
 const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
