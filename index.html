@@ -1000,8 +1000,7 @@ card.appendChild(pdfButton);
    const entry=document.createElement("div");entry.className="payment-entry";
    const p1=document.createElement("p");p1.textContent="Amount: "+mdaMoney(payment.amount,payment.currency||inv.currency)+" | Status: "+(payment.status||"Unknown");entry.appendChild(p1);
    const p2=document.createElement("p");p2.textContent="Method: "+(payment.payment_method||"Not specified")+" | Reference: "+(payment.payment_reference||"Not supplied");entry.appendChild(p2);
-   const p3=document.createElement("p");p3.textContent="Submitted: "+(payment.created_at?new Date(payment.created_at).toLocaleString():"Unknown")+(payment.verified_at?" | Reviewed: "+new Date(payment.verified_at).toLocaleString():"");entry.appendChild(p3);
-   if(payment.status==="Pending Verification"){
+      const p3=document.createElement("p");p3.textContent="Submitted: "+(payment.created_at?new Date(payment.created_at).toLocaleString():"Unknown")+(payment.verified_at?" | Reviewed: "+new Date(payment.verified_at).toLocaleString():"");entry.appendChild(p3);mdaAddReceiptButton(entry,payment);
     const actions=document.createElement("div");actions.className="invoice-actions";
     [["Verify Payment","Verified"],["Reject Payment","Rejected"]].forEach(([label,decision])=>{
      const button=document.createElement("button");button.type="button";button.className=decision==="Verified"?"btn btn-blue":"btn";button.textContent=label;
@@ -1069,7 +1068,7 @@ card.appendChild(pdfButton);
   const status=document.createElement("div");status.className="invoice-summary";status.textContent="Invoice status: "+(inv.status||"Unknown");card.appendChild(status);
   const historyTitle=document.createElement("h5");historyTitle.textContent="My payment submissions";card.appendChild(historyTitle);
   if(!relatedPayments.length){const empty=document.createElement("p");empty.textContent="No payments have been submitted for this invoice yet.";card.appendChild(empty);}
-  relatedPayments.forEach(payment=>{const entry=document.createElement("div");entry.className="payment-entry";const p=document.createElement("p");p.textContent=mdaMoney(payment.amount,payment.currency||inv.currency)+" — "+payment.status+" — "+payment.payment_method+(payment.payment_reference?" — Reference: "+payment.payment_reference:"");entry.appendChild(p);card.appendChild(entry);});
+  relatedPayments.forEach(payment=>{const entry=document.createElement("div");entry.className="payment-entry";const p=document.createElement("p");p.textContent=mdaMoney(payment.amount,payment.currency||inv.currency)+" — "+payment.status+" — "+payment.payment_method+(payment.payment_reference?" — Reference: "+payment.payment_reference:"");entry.appendChild(p);mdaAddReceiptButton(entry,payment);card.appendChild(entry);});
   if(inv.status!=="Paid"&&available>0){
    const form=document.createElement("form");form.className="client-payment-form";
    const amountLabel=document.createElement("label");amountLabel.textContent="Payment amount ("+(inv.currency||"USD")+")";
@@ -1732,6 +1731,124 @@ async function downloadStatementsPDF(){
  }
 }
 document.getElementById("downloadStatementsPdfButton").addEventListener("click",downloadStatementsPDF);
+// ---------------- MDA PAYMENT RECEIPTS ----------------
+function mdaAddReceiptButton(entry,payment){
+ if(!payment||payment.status!=="Verified")return;
+ const b=document.createElement("button");
+ b.type="button";b.className="btn btn-blue";b.textContent="Download Receipt";
+ b.addEventListener("click",()=>downloadMdaReceiptPDF(payment.id,b));
+ entry.appendChild(b);
+}
+
+async function downloadMdaReceiptPDF(paymentId,button){
+ const label=button?button.textContent:"";
+ try{
+  if(!window.jspdf?.jsPDF){alert("The PDF library has not loaded. Please refresh the page and try again.");return;}
+  if(button){button.disabled=true;button.textContent="Preparing...";}
+  const {data:sessionData}=await supabaseClient.auth.getSession();
+  const user=sessionData?.session?.user;
+  if(!user){alert("Please log in again to download this receipt.");return;}
+
+  const {data:pay,error}=await supabaseClient.from("payments")
+   .select("id,invoice_id,client_id,amount,currency,payment_method,payment_reference,status,created_at,verified_at")
+   .eq("id",paymentId).single();
+  if(error||!pay)throw error||new Error("Payment not found.");
+  if(pay.status!=="Verified")throw new Error("A receipt is only available for verified payments.");
+  const isAdmin=await checkMdaAdmin();
+  if(!isAdmin&&pay.client_id!==user.id)throw new Error("You are not authorised to download this receipt.");
+
+  const [invRes,profRes,allRes]=await Promise.all([
+   supabaseClient.from("invoices").select("id,invoice_number,quotation_id,currency,total").eq("id",pay.invoice_id).maybeSingle(),
+   supabaseClient.from("profiles").select("full_name,email,phone,address,country,client_number").eq("id",pay.client_id).single(),
+   supabaseClient.from("payments").select("id,amount,created_at,verified_at").eq("invoice_id",pay.invoice_id).eq("status","Verified")
+  ]);
+  if(invRes.error)throw invRes.error;
+  if(profRes.error)throw profRes.error;
+  if(allRes.error)throw allRes.error;
+  const inv=invRes.data||{},profile=profRes.data||{};
+  const cur=pay.currency||inv.currency||"USD";
+
+  let request={};
+  if(inv.quotation_id){
+   const {data:q}=await supabaseClient.from("quotations").select("request_id").eq("id",inv.quotation_id).maybeSingle();
+   if(q?.request_id){const {data:r}=await supabaseClient.from("service_requests").select("service_name,service_category").eq("id",q.request_id).maybeSingle();request=r||{};}
+  }
+
+  const when=p=>new Date(p.verified_at||p.created_at).getTime();
+  const ordered=(allRes.data||[]).slice().sort((a,b)=>when(a)-when(b)||String(a.id).localeCompare(String(b.id)));
+  let paidToDate=0;
+  for(const p of ordered){paidToDate+=Number(p.amount||0);if(p.id===pay.id)break;}
+  const invoiceTotal=Number(inv.total||0);
+  const balance=Math.max(0,invoiceTotal-paidToDate);
+  const paidInFull=invoiceTotal>0&&balance<0.005;
+  const receiptNo="RCT-"+String(pay.id).replace(/-/g,"").slice(0,8).toUpperCase();
+  const dateText=new Date(pay.verified_at||pay.created_at).toLocaleDateString();
+
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const logo=await mdaPdfLogo();
+  mdaPdfHeader(doc,"Payment Receipt",receiptNo);
+  if(logo)doc.addImage(logo,"PNG",14,9,38,24);
+
+  let y=73;
+  doc.setFontSize(10);doc.setTextColor(23,36,58);doc.setFont("helvetica","bold");
+  doc.text("RECEIVED FROM",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [
+   "Client: "+(profile.full_name||"Client"),
+   "Client Number: "+(profile.client_number||"Not available"),
+   "Email: "+(profile.email||""),
+   "Phone: "+(profile.phone||""),
+   "Address: "+[profile.address,profile.country].filter(Boolean).join(", ")
+  ].forEach(line=>{y=mdaPdfText(doc,line,14,y,180);});
+
+  y+=6;
+  doc.setFillColor(243,246,251);doc.rect(14,y-5,182,24,"F");
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(86,100,122);
+  doc.text("Amount received",20,y+2);
+  doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setTextColor(9,41,87);
+  doc.text(mdaMoney(pay.amount,cur),20,y+13);
+  doc.setDrawColor(paidInFull?22:245,paidInFull?139:189,paidInFull?80:40);doc.setLineWidth(.8);
+  doc.setTextColor(paidInFull?22:176,paidInFull?139:128,paidInFull?80:0);
+  doc.setFontSize(11);
+  doc.roundedRect(148,y+1,44,12,2,2,"S");
+  doc.text(paidInFull?"PAID IN FULL":"PART PAYMENT",170,y+8.5,{align:"center"});
+  y+=30;
+
+  doc.setFontSize(10);doc.setTextColor(23,36,58);doc.setFont("helvetica","bold");
+  doc.text("PAYMENT DETAILS",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [
+   "Receipt number: "+receiptNo,
+   "Date verified: "+dateText,
+   "Payment method: "+(pay.payment_method||"Not specified"),
+   "Payment reference: "+(pay.payment_reference||"Not supplied"),
+   "Invoice: "+(inv.invoice_number||"Not available"),
+   "Service: "+(request.service_name||request.service_category||"Professional services")
+  ].forEach(line=>{y=mdaPdfText(doc,line,14,y,180);});
+
+  y+=6;
+  doc.setFont("helvetica","bold");doc.text("INVOICE SUMMARY",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [["Invoice total",invoiceTotal],["Total paid to date (verified)",paidToDate],["Balance remaining",balance]].forEach(([l,v],i)=>{
+   doc.setFont("helvetica",i===2?"bold":"normal");
+   doc.text(l,14,y);doc.text(mdaMoney(v,cur),194,y,{align:"right"});y+=7;
+  });
+
+  y+=8;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  y=mdaPdfText(doc,paidInFull
+   ?"This invoice is now fully paid. Completed deliverables are released to your portal. Thank you for choosing Motion Digital & Accounts Services."
+   :"This receipt confirms the payment above was received and verified by MDA. The remaining balance is payable before final deliverables are released.",14,y,180,5);
+
+  mdaPdfSave(doc,"MDA_Receipt_"+receiptNo);
+ }catch(err){
+  console.error("Receipt PDF error:",err);
+  alert("Unable to generate receipt: "+(err.message||err));
+ }finally{
+  if(button){button.disabled=false;button.textContent=label;}
+ }
+}
+window.downloadMdaReceiptPDF=downloadMdaReceiptPDF;
   
 // MDA AUTOMATIC IDLE SESSION TIMEOUT
 const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
