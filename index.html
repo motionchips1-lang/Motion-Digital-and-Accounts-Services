@@ -1739,7 +1739,6 @@ function mdaAddReceiptButton(entry,payment){
  b.addEventListener("click",()=>downloadMdaReceiptPDF(payment.id,b));
  entry.appendChild(b);
 }
-
 async function downloadMdaReceiptPDF(paymentId,button){
  const label=button?button.textContent:"";
  try{
