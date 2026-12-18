@@ -1860,6 +1860,66 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  }
 });
 if(mdaPasswordRecoveryMode){showPortalForm("newPassword");}
+  // ---------------- MDA TABBED DASHBOARDS ----------------
+(function(){
+ const st=document.createElement("style");
+ st.textContent=".mda-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 6px;border-bottom:2px solid #e0e7f1;-webkit-overflow-scrolling:touch}.mda-tab{flex:0 0 auto;background:#eef3fa;color:#092957;border:0;border-radius:20px;padding:10px 16px;font-weight:bold;font-size:14px;cursor:pointer;white-space:nowrap}.mda-tab.on{background:#092957;color:#fff;box-shadow:0 2px 8px rgba(9,41,87,.3)}.mda-panel{display:none;padding-top:8px}.mda-panel.on{display:block}.mda-filters{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:10px;padding:12px 14px;margin:10px 0}";
+ document.head.appendChild(st);
+})();
+
+function mdaMakeTabs(boxId,groups,filterTabs){
+ const box=document.getElementById(boxId);
+ if(!box||box.dataset.tabbed)return;
+ box.dataset.tabbed="1";
+ const keep=el=>el.id==="adminMessage"||(el.getAttribute("onclick")||"").includes("logoutClient");
+ const kids=[...box.children];
+ const anchor=kids.find(keep)||null;
+ const bar=document.createElement("div");bar.className="mda-tabs";bar.setAttribute("role","tablist");
+ const wrap=document.createElement("div");
+ const panels={},buttons={};
+ groups.forEach(g=>{
+  const p=document.createElement("div");p.className="mda-panel";panels[g.key]=p;wrap.appendChild(p);
+  const b=document.createElement("button");b.type="button";b.className="mda-tab";b.textContent=g.label;b.setAttribute("role","tab");buttons[g.key]=b;bar.appendChild(b);
+ });
+ let current=null;
+ kids.forEach(el=>{
+  if(keep(el)){current=null;return;}
+  if(el.tagName==="H3"){const t=el.textContent.trim();const g=groups.find(x=>x.prefixes.some(pr=>t.startsWith(pr)));if(g)current=g.key;}
+  if(!current)return;
+  if(el.tagName==="HR"){el.remove();return;}
+  panels[current].appendChild(el);
+ });
+ const filters=document.createElement("div");filters.className="mda-filters";
+ if(filterTabs.length){["label[for=reportCurrency]","#reportCurrency","label[for=reportRange]","#reportRange","#refreshReportsButton"].forEach(s=>{const e=box.querySelector(s);if(e)filters.appendChild(e);});}
+ box.insertBefore(bar,anchor);box.insertBefore(wrap,anchor);
+ function select(key){
+  Object.keys(panels).forEach(k=>{panels[k].classList.toggle("on",k===key);buttons[k].classList.toggle("on",k===key);buttons[k].setAttribute("aria-selected",k===key);});
+  if(filters.childNodes.length&&filterTabs.includes(key)){const h=panels[key].querySelector("h3");if(h)h.after(filters);}
+  if(typeof mdaCharts!=="undefined")mdaCharts.forEach(c=>{try{c.resize();}catch(_){}});
+  try{sessionStorage.setItem("mdaTab:"+boxId,key);}catch(_){}
+ }
+ bar.addEventListener("click",e=>{const b=e.target.closest(".mda-tab");if(!b)return;const k=Object.keys(buttons).find(x=>buttons[x]===b);if(k)select(k);});
+ let first=groups[0].key;
+ try{const s=sessionStorage.getItem("mdaTab:"+boxId);if(s&&panels[s])first=s;}catch(_){}
+ select(first);
+}
+
+mdaMakeTabs("adminDashboardBox",[
+ {key:"clients",label:"Clients & Requests",prefixes:["Registered Clients","Service Request Management"]},
+ {key:"quotes",label:"Quotations",prefixes:["Quotation Management"]},
+ {key:"invoices",label:"Invoices & Payments",prefixes:["Invoice Management"]},
+ {key:"docs",label:"Documents",prefixes:["Client Document Management"]},
+ {key:"reports",label:"Reports",prefixes:["Financial Reports"]},
+ {key:"statements",label:"Statements",prefixes:["Financial Statements"]}
+],["reports","statements"]);
+
+mdaMakeTabs("dashboardBox",[
+ {key:"profile",label:"My Profile",prefixes:["My Profile"]},
+ {key:"requests",label:"Requests",prefixes:["My Service Requests"]},
+ {key:"quotes",label:"Quotations",prefixes:["My Quotations"]},
+ {key:"invoices",label:"Invoices & Payments",prefixes:["My Invoices"]},
+ {key:"docs",label:"Documents",prefixes:["My Documents"]}
+],[]);
 checkExistingClientSession();
 </script>
 </body>
