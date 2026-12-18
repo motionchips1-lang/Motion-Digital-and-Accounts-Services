@@ -2035,6 +2035,106 @@ mdaMakeTabs("dashboardBox",[
  {key:"invoices",label:"Invoices & Payments",prefixes:["My Invoices"]},
  {key:"docs",label:"Documents",prefixes:["My Documents"]}
 ],[]);
+  // ---------------- MDA POCKET HOME (tiles) ----------------
+(function(){
+ const st=document.createElement("style");
+ st.textContent="[data-pockets] .mda-tabs{display:none}.pk-home .mda-panel{display:none!important}.pk-home .pk-back{display:none}.pk-opened .pk-homeview{display:none}.pk-opened>.service-grid{display:none}.pk-sum:empty{display:none}.pk-sum{background:#092957;color:#fff;border-radius:22px;padding:22px 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin:14px 0}.pk-sum div+div{border-left:1px solid #2a4a8a;padding-left:18px}.pk-sum small{display:block;font-size:12px;color:#b9cdf0}.pk-sum b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}.pk-sum em{font-style:normal;font-size:12px;color:#F5BD28}.pk-sec{margin:18px 0 10px;font-size:13px;letter-spacing:.08em;color:#56647a}.pk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.pk-tile{background:#fff;border:1px solid #e0e7f1;border-radius:20px;padding:22px;box-shadow:0 6px 20px rgba(9,41,87,.06);display:flex;flex-direction:column;gap:6px;min-width:0}.pk-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}.pk-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pk-tile h3{margin:0;font-size:17px;color:#092957}.pk-tile p{margin:0;font-size:13px;color:#56647a;flex:1}.pk-go{margin-top:12px;align-self:flex-start;background:#eef3fa;color:#092957;border:0;font-weight:bold;font-size:13px;border-radius:10px;padding:12px 16px;cursor:pointer}.pk-go:hover{background:#092957;color:#fff}.pk-back{background:#eef3fa;color:#092957;border:0;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:pointer;margin:10px 0}";
+ document.head.appendChild(st);
+})();
+
+function mdaMakePockets(boxId,tiles,withSummary){
+ const box=document.getElementById(boxId);
+ if(!box||box.dataset.pockets||!box.querySelector(".mda-tabs"))return;
+ box.dataset.pockets="1";
+ const bar=box.querySelector(".mda-tabs"),wrap=bar.nextElementSibling;
+ const home=document.createElement("div");home.className="pk-homeview";
+ if(withSummary){const s=document.createElement("section");s.className="pk-sum";s.id="pocketSummary";home.appendChild(s);}
+ const lab=document.createElement("h4");lab.className="pk-sec";lab.textContent="YOUR POCKETS";home.appendChild(lab);
+ const grid=document.createElement("section");grid.className="pk-tiles";
+ function show(isHome){box.classList.toggle("pk-home",isHome);box.classList.toggle("pk-opened",!isHome);}
+ function openPocket(i){const b=bar.children[i];if(b)b.click();show(false);box.scrollIntoView({behavior:"smooth",block:"start"});}
+ tiles.forEach((t,i)=>{
+  const tile=document.createElement("div");tile.className="pk-tile";
+  const ic=document.createElement("div");ic.className="pk-ico";ic.style.background=t.bg;ic.style.color=t.fg;
+  ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t.icon+'</svg>';
+  const h=document.createElement("h3");h.textContent=t.title;
+  const p=document.createElement("p");p.textContent=t.desc;
+  const b=document.createElement("button");b.type="button";b.className="pk-go";b.textContent="Open pocket";
+  b.addEventListener("click",()=>openPocket(i));
+  tile.append(ic,h,p,b);grid.appendChild(tile);
+ });
+ home.appendChild(grid);
+ const back=document.createElement("button");back.type="button";back.className="pk-back";back.textContent="← All pockets";
+ back.addEventListener("click",()=>{show(true);box.scrollIntoView({behavior:"smooth",block:"start"});});
+ box.insertBefore(home,bar);box.insertBefore(back,wrap);
+ show(true);
+}
+
+const MDA_IC={
+ person:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/>',
+ list:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ quote:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+ card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+ folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ stmt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>'
+};
+
+mdaMakePockets("adminDashboardBox",[
+ {title:"Clients & Requests",desc:"View clients and update request status",icon:MDA_IC.person,bg:"#e5eeff",fg:"#0755D8"},
+ {title:"Quotations",desc:"Create, issue and track quotations",icon:MDA_IC.quote,bg:"#fff3cf",fg:"#8a6500"},
+ {title:"Invoices & Payments",desc:"Verify payments and issue receipts",icon:MDA_IC.card,bg:"#dcf5e8",fg:"#0f6b3c"},
+ {title:"Documents",desc:"Upload and manage client files",icon:MDA_IC.folder,bg:"#efe6fb",fg:"#6b3fa0"},
+ {title:"Reports",desc:"Income, services, methods and charts",icon:MDA_IC.chart,bg:"#e5eeff",fg:"#092957"},
+ {title:"Statements",desc:"Income statement, cash flow, balance sheet",icon:MDA_IC.stmt,bg:"#fde8e5",fg:"#a3321f"}
+],true);
+
+mdaMakePockets("dashboardBox",[
+ {title:"My Profile",desc:"Update your personal details",icon:MDA_IC.person,bg:"#e5eeff",fg:"#0755D8"},
+ {title:"My Requests",desc:"Submit and track service requests",icon:MDA_IC.list,bg:"#fff3cf",fg:"#8a6500"},
+ {title:"Quotations",desc:"Accept or reject your quotations",icon:MDA_IC.quote,bg:"#efe6fb",fg:"#6b3fa0"},
+ {title:"Invoices & Payments",desc:"Pay invoices and download receipts",icon:MDA_IC.card,bg:"#dcf5e8",fg:"#0f6b3c"},
+ {title:"My Documents",desc:"Upload and download your files",icon:MDA_IC.folder,bg:"#fde8e5",fg:"#a3321f"}
+],false);
+
+function mdaPocketRefresh(){
+ const data=mdaReportData,el=document.getElementById("pocketSummary");
+ if(!data||!el)return;
+ const ok=data.payments.filter(p=>p.status==="Verified");
+ const curOf=p=>p.currency||(data.invoices.find(i=>i.id===p.invoice_id)||{}).currency||"USD";
+ const sum=(arr,c)=>arr.filter(p=>curOf(p)===c).reduce((s,p)=>s+Number(p.amount||0),0);
+ const out={USD:0,ZWG:0};
+ data.invoices.forEach(i=>{
+  if(["Paid","Cancelled"].includes(i.status))return;
+  const paid=ok.filter(p=>p.invoice_id===i.id).reduce((s,p)=>s+Number(p.amount||0),0);
+  const bal=Math.max(0,Number(i.total||0)-paid),c=i.currency||"USD";
+  if(bal>0)out[c]=(out[c]||0)+bal;
+ });
+ const pend=data.payments.filter(p=>p.status==="Pending Verification").length;
+ el.replaceChildren();
+ [["Received (USD)",mdaMoney(sum(ok,"USD"),"USD"),"all time, verified"],
+  ["Received (ZWG)",mdaMoney(sum(ok,"ZWG"),"ZWG"),"all time, verified"],
+  ["Outstanding",mdaMoney(out.USD,"USD")+" / "+mdaMoney(out.ZWG,"ZWG"),"open invoices"],
+  ["Needs review",pend+" payment"+(pend===1?"":"s"),"awaiting verification"]
+ ].forEach(([l,v,s])=>{
+  const box=document.createElement("div");
+  const a=document.createElement("small");a.textContent=l;
+  const b=document.createElement("b");b.textContent=v;
+  const c=document.createElement("em");c.textContent=s;
+  box.append(a,b,c);el.appendChild(box);
+ });
+}
+
+const mdaPocketsPrevReports=loadFinancialReports;
+loadFinancialReports=async function(){await mdaPocketsPrevReports();mdaPocketRefresh();};
+window.loadFinancialReports=loadFinancialReports;
+
+function mdaPocketsHome(){
+ ["adminDashboardBox","dashboardBox"].forEach(id=>{const b=document.getElementById(id);if(b&&b.dataset.pockets){b.classList.add("pk-home");b.classList.remove("pk-opened");}});
+}
+const mdaPocketsPrevShow=showPortalForm;
+showPortalForm=function(name){mdaPocketsPrevShow.apply(this,arguments);if(name==="adminDashboard"||name==="dashboard")mdaPocketsHome();};
+window.showPortalForm=showPortalForm;
 checkExistingClientSession();
 </script>
 </body>
