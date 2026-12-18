@@ -27,7 +27,7 @@ section{padding:55px 6%}.section-title{text-align:center;color:var(--navy);font-
 #serviceRequestsBox{background:#fff;color:#17243a}#serviceRequestsBox h3,#serviceRequestsBox label,#serviceRequestsBox p{color:#17243a}
 #adminDashboardBox{max-width:1100px}#adminDashboardBox .service-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}#adminDashboardBox .service-card h2{color:#092957;font-size:32px;font-weight:800}
 #adminClientsList,#adminRequestsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:15px}
-.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.statement-box{background:#f8faff;border:1px solid #d5deea;border-radius:9px;padding:14px}.statement-box h4{margin:0 0 8px;color:#092957}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
+.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
 .contact{background:var(--light);text-align:center}.contact a{color:var(--blue);font-weight:bold;text-decoration:none}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;max-width:850px;margin:25px auto}.contact-item{background:white;padding:18px;border-radius:9px}
 footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-size:13px}footer a{color:var(--gold)}.float-wa{position:fixed;bottom:18px;right:18px;background:#168b50;color:white;padding:13px 17px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #555;z-index:10}
 @media(max-width:600px){header{justify-content:center;text-align:center}nav{justify-content:center;gap:12px}.hero{padding:60px 17px}section{padding:42px 5%}.section-title{font-size:26px}.portal-box{padding:18px}#adminDashboardBox{width:calc(100% - 20px)}}
@@ -159,8 +159,8 @@ function requestQuote(method){
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const SUPABASE_URL="https://quvudoqvodezpwcveoos.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hVLiFwo0TixpCC7qOYeYyA_ieaud3Ek";
@@ -175,10 +175,11 @@ function showPortalForm(formName){
  selected.style.display="block";
  if(formName==="serviceRequests"||formName==="dashboard")loadMyServiceRequests();
  if(formName==="dashboard"){loadClientDocuments();loadClientQuotations();loadClientInvoices();}
- if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();loadFinancialReports();}
+ if(formName==="adminDashboard"){loadAdminDocuments();loadAdminQuotations();loadAdminInvoices();}
 }
 window.showPortalForm=showPortalForm;
 
+// Service choices are filtered by the category selected in the client Service Request form.
 const mdaServicesByCategory = {
  "Accounting & Finance": [
   "Bookkeeping and financial record keeping",
@@ -327,8 +328,7 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
  e.preventDefault();const message=document.getElementById("loginMessage"),email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
  message.textContent="Signing in...";
  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){message.textContent=error.message;return;}
- await loadClientDashboard(data.user);
+ if(error){message.textContent=error.message;return;}await loadClientDashboard(data.user);
 });
 
 document.getElementById("resetForm").addEventListener("submit",async function(e){
@@ -395,39 +395,6 @@ async function checkMdaAdmin(){
  if(error){console.error("Administrator verification failed:",error);return false;}return data===true;
 }
 
-async function loadClientDashboard(user){
- if(!user){showPortalForm("login");return;}
- const isAdmin=await checkMdaAdmin();
- if(isAdmin){
-  showPortalForm("adminDashboard");
-  await loadAdminDashboard();
-  return;
- }
- showPortalForm("dashboard");
- const {data:profile,error}=await supabaseClient.from("profiles").select("full_name, client_number, email, phone, whatsapp, country, address").eq("id",user.id).maybeSingle();
- if(error){console.error("Profile load error:",error);setMessage("profileMessage","Unable to load profile: "+error.message);return;}
- document.getElementById("clientWelcome").textContent="Welcome, "+(profile?.full_name||"Client");
- document.getElementById("clientNumber").textContent=profile?.client_number||"Pending";
- document.getElementById("clientEmail").textContent=profile?.email||user.email||"";
- document.getElementById("profileName").value=profile?.full_name||"";
- document.getElementById("profileEmail").value=profile?.email||user.email||"";
- document.getElementById("profilePhone").value=profile?.phone||"";
- document.getElementById("profileWhatsapp").value=profile?.whatsapp||"";
- document.getElementById("profileCountry").value=profile?.country||"Zimbabwe";
- document.getElementById("profileAddress").value=profile?.address||"";
- await loadMyServiceRequests();
- await loadClientQuotations();
- await loadClientInvoices();
- await loadClientDocuments();
-}
-
-async function logoutClient(){
- await supabaseClient.auth.signOut();
- showPortalForm("login");
- setMessage("loginMessage","You have been logged out.");
-}
-window.logoutClient=logoutClient;
-
 async function loadAdminDashboard(){
  const message=document.getElementById("adminMessage");message.textContent="Verifying administrator access...";
  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession(),user=sessionData?.session?.user;
@@ -456,15 +423,16 @@ async function loadAdminDashboard(){
   card.append(label,select,save);requestsList.appendChild(card);
  });
  message.textContent="Dashboard loaded successfully.";
- await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();await loadAdminDocuments();await loadFinancialReports();
+ await loadAdminQuotationRequests();await loadAdminQuotations();await loadAdminInvoices();await loadFinancialReports();
 }
 
 // ---------------- MDA QUOTATION MANAGEMENT ----------------
 function mdaMoney(value,currency){
  const n=Number(value||0);return (currency||"USD")==="ZWG"?"ZWG "+n.toFixed(2):"USD "+n.toFixed(2);
 }
-
+  
 // ---------------- MDA BRANDED PDF EXPORT ----------------
+
 function mdaPdfText(doc, text, x, y, maxWidth, lineHeight = 5) {
     const lines = doc.splitTextToSize(String(text ?? ""), maxWidth);
     for (const line of lines) {
@@ -496,6 +464,7 @@ async function mdaPdfLogo() {
         img.src = "mda-logo.png";
     });
 }
+
 
 function mdaPdfHeader(doc, documentType, reference) {
     doc.setFillColor(9, 41, 87);
@@ -542,67 +511,6 @@ function mdaPdfFooter(doc) {
 function mdaPdfSave(doc, filename) {
     mdaPdfFooter(doc);
     doc.save(filename.replace(/[^a-zA-Z0-9._-]/g, "_") + ".pdf");
-}
-
-function mdaAddReceiptButton(container, payment) {
-    if (!container || !payment) return;
-    if (payment.status !== "Verified") return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn";
-    btn.textContent = "Download Receipt PDF";
-    btn.addEventListener("click", () => downloadMdaReceiptPDF(payment));
-    container.appendChild(btn);
-}
-
-async function downloadMdaReceiptPDF(payment) {
-    try {
-        if (!window.jspdf?.jsPDF) {
-            alert("The PDF library has not loaded. Please refresh the page and try again.");
-            return;
-        }
-
-        const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
-        const logo = await mdaPdfLogo();
-        const receiptRef = payment.payment_reference || payment.id || "RECEIPT";
-
-        mdaPdfHeader(doc, "Payment Receipt", receiptRef);
-        if (logo) {
-            doc.addImage(logo, "PNG", 14, 9, 38, 24);
-        }
-
-        let y = 73;
-        doc.setFontSize(10);
-        doc.setTextColor(23, 36, 58);
-        doc.setFont("helvetica", "bold");
-        doc.text("PAYMENT RECEIPT DETAILS", 14, y);
-        y += 8;
-        doc.setFont("helvetica", "normal");
-
-        const lines = [
-            "Payment ID: " + (payment.id || "Not available"),
-            "Invoice ID: " + (payment.invoice_id || "Not available"),
-            "Amount Paid: " + mdaMoney(payment.amount, payment.currency || "USD"),
-            "Payment Method: " + (payment.payment_method || "Not specified"),
-            "Reference: " + (payment.payment_reference || "Not supplied"),
-            "Status: " + (payment.status || "Verified"),
-            "Date Verified: " + (payment.verified_at ? new Date(payment.verified_at).toLocaleString() : "Verified")
-        ];
-
-        for (const line of lines) {
-            y = mdaPdfText(doc, line, 14, y, 180);
-        }
-
-        y += 8;
-        doc.setFont("helvetica", "bold");
-        doc.text("Thank you for your payment.", 14, y);
-
-        mdaPdfSave(doc, "MDA_Receipt_" + receiptRef);
-    } catch (error) {
-        console.error("Receipt PDF error:", error);
-        alert("Unable to generate receipt PDF: " + (error.message || error));
-    }
 }
 
 async function downloadMdaQuotationPDF(quotationId) {
@@ -654,11 +562,11 @@ async function downloadMdaQuotationPDF(quotationId) {
         const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
         const logo = await mdaPdfLogo();
 
-        mdaPdfHeader(doc, "Quotation", quote.quote_number);
+    mdaPdfHeader(doc, "Quotation", quote.quote_number);
 
-        if (logo) {
-            doc.addImage(logo, "PNG", 14, 9, 38, 24);
-        }
+if (logo) {
+    doc.addImage(logo, "PNG", 14, 9, 38, 24);
+}
         let y = 73;
         doc.setFontSize(10);
         doc.setTextColor(23, 36, 58);
@@ -840,9 +748,9 @@ async function downloadMdaInvoicePDF(invoiceId) {
 
         mdaPdfHeader(doc, "Invoice", invoice.invoice_number);
 
-        if (logo) {
-            doc.addImage(logo, "PNG", 14, 9, 38, 24);
-        }
+if (logo) {
+    doc.addImage(logo, "PNG", 14, 9, 38, 24);
+}
         let y = 73;
         doc.setFontSize(10);
         doc.setTextColor(23, 36, 58);
@@ -1025,19 +933,18 @@ async function loadAdminQuotations(){
  const client=(clients||[]).find(c=>c.id===q.client_id),request=(requests||[]).find(r=>r.id===q.request_id);
  [["Client: ",client?.full_name||"Unknown"],["Service: ",request?.service_name||request?.service_category||"Service request"],["Total: ",mdaMoney(q.total,q.currency)],["Deposit (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance: ",mdaMoney(q.balance_due,q.currency)],["Expiry: ",q.expiry_date||"Not specified"],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
  const actions=document.createElement("div");actions.className="quote-actions";
- const pdfButton=document.createElement("button");
- pdfButton.type="button";
- pdfButton.className="btn btn-blue";
- pdfButton.textContent="Download Quotation PDF";
- pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
- actions.appendChild(pdfButton);
+                        const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Quotation PDF";
+pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
+actions.appendChild(pdfButton);
  if(q.status==="Draft"){const issue=document.createElement("button");issue.type="button";issue.className="btn btn-blue";issue.textContent="Issue Quotation";issue.addEventListener("click",async()=>{issue.disabled=true;const {error}=await supabaseClient.rpc("mda_admin_issue_quotation",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to issue quotation: "+error.message);issue.disabled=false;return;}setMessage("adminQuotationMessage","Quotation issued successfully.");await loadAdminQuotations();});actions.appendChild(issue);}
  if(q.status==="Accepted"){const invoiceButton=document.createElement("button");invoiceButton.type="button";invoiceButton.className="btn";invoiceButton.textContent="Create Invoice";invoiceButton.addEventListener("click",async()=>{invoiceButton.disabled=true;invoiceButton.textContent="Creating...";const {data,error}=await supabaseClient.rpc("mda_admin_create_invoice",{p_quotation_id:q.id});if(error){setMessage("adminQuotationMessage","Unable to create invoice: "+error.message);invoiceButton.disabled=false;invoiceButton.textContent="Create Invoice";return;}setMessage("adminQuotationMessage","Invoice created successfully."+(data?" Reference: "+(typeof data==="string"?data:JSON.stringify(data)):""));invoiceButton.textContent="Invoice Created";await loadAdminInvoices();});actions.appendChild(invoiceButton);}
  if(actions.children.length)card.appendChild(actions);list.appendChild(card);
  }
  setMessage("adminQuotationMessage","Quotation list loaded.");
 }
-
 // ---------------- MDA INVOICE & PAYMENT MANAGEMENT ----------------
 async function loadAdminInvoices(){
  const list=document.getElementById("adminInvoicesList");
@@ -1061,12 +968,12 @@ async function loadAdminInvoices(){
  for(const inv of invoices){
   const card=document.createElement("article");card.className="invoice-card";
   const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
-  const pdfButton=document.createElement("button");
-  pdfButton.type="button";
-  pdfButton.className="btn btn-blue";
-  pdfButton.textContent="Download Invoice PDF";
-  pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
-  card.appendChild(pdfButton);
+   const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Invoice PDF";
+pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
+card.appendChild(pdfButton);
   const client=clients.find(c=>c.id===inv.client_id),quote=quotes.find(q=>q.id===inv.quotation_id);
   const invoicePayments=payments.filter(p=>p.invoice_id===inv.id);
   const verified=invoicePayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -1106,7 +1013,6 @@ async function loadAdminInvoices(){
       if(error){if(message)message.textContent="Unable to "+decision.toLowerCase()+" payment: "+error.message;button.disabled=false;button.textContent=label;return;}
       if(message)message.textContent="Payment "+decision.toLowerCase()+" successfully. Invoice balances and status have been refreshed.";
       await loadAdminInvoices();
-      await loadFinancialReports();
      });actions.appendChild(button);
     });
     entry.appendChild(actions);
@@ -1140,12 +1046,12 @@ async function loadClientInvoices(){
  for(const inv of invoices){
   const card=document.createElement("article");card.className="invoice-card";
   const heading=document.createElement("h4");heading.textContent=(inv.invoice_number||"Invoice")+" — "+(inv.status||"Unknown status");card.appendChild(heading);
-  const pdfButton=document.createElement("button");
-  pdfButton.type="button";
-  pdfButton.className="btn btn-blue";
-  pdfButton.textContent="Download Invoice PDF";
-  pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
-  card.appendChild(pdfButton);
+   const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Invoice PDF";
+pdfButton.addEventListener("click",()=>downloadMdaInvoicePDF(inv.id));
+card.appendChild(pdfButton);
   const relatedPayments=payments.filter(p=>p.invoice_id===inv.id);
   const verified=relatedPayments.filter(p=>p.status==="Verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
   const pending=relatedPayments.filter(p=>p.status==="Pending Verification").reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -1203,12 +1109,12 @@ async function loadClientQuotations(){
  const {data:requests}=await supabaseClient.from("service_requests").select("id,service_name,service_category").eq("client_id",user.id);
  for(const q of quotes){const card=document.createElement("div");card.className="quote-card";const title=document.createElement("h4");title.textContent=(q.quote_number||"Quotation")+" — "+q.status;card.appendChild(title);
  const request=(requests||[]).find(r=>r.id===q.request_id);
- const pdfButton=document.createElement("button");
- pdfButton.type="button";
- pdfButton.className="btn btn-blue";
- pdfButton.textContent="Download Quotation PDF";
- pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
- card.appendChild(pdfButton);
+                        const pdfButton=document.createElement("button");
+pdfButton.type="button";
+pdfButton.className="btn btn-blue";
+pdfButton.textContent="Download Quotation PDF";
+pdfButton.addEventListener("click",()=>downloadMdaQuotationPDF(q.id));
+card.appendChild(pdfButton);
  [["Service: ",request?.service_name||request?.service_category||"Service request"],["Issued: ",q.issue_date||"Not available"],["Expires: ",q.expiry_date||"Not specified"],["Subtotal: ",mdaMoney(q.subtotal,q.currency)],["Discount: ",mdaMoney(q.discount,q.currency)],["Total: ",mdaMoney(q.total,q.currency)],["Deposit required (50%): ",mdaMoney(q.deposit_required,q.currency)],["Balance due: ",mdaMoney(q.balance_due,q.currency)],["Notes: ",q.notes||"—"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+v;card.appendChild(p);});
  const {data:items,error:itemError}=await supabaseClient.from("quotation_items").select("description,quantity,unit_price,line_total").eq("quotation_id",q.id);
  if(itemError){const p=document.createElement("p");p.textContent="Unable to load quotation items: "+itemError.message;card.appendChild(p);}else{const heading=document.createElement("strong");heading.textContent="Items";card.appendChild(heading);(items||[]).forEach(item=>{const p=document.createElement("p");p.textContent=item.description+" — "+item.quantity+" × "+mdaMoney(item.unit_price,q.currency)+" = "+mdaMoney(item.line_total,q.currency);card.appendChild(p);});}
@@ -1235,7 +1141,6 @@ async function loadAdminDocuments(){
  mdaAdminRequestsCache=requests||[];
  requestSelect.replaceChildren(new Option("Select a client service request",""));
  mdaAdminRequestsCache.forEach(r=>{const c=clients.find(x=>x.id===r.client_id);const label=(c?.full_name||"Client")+" — "+(c?.client_number||"")+" — "+(r.service_name||r.service_category||"Service");requestSelect.add(new Option(label,r.id));});
- await loadInvoicesForAdminRequest();
  const {data:docs,error:docsError}=await supabaseClient.from("documents").select("id,client_id,request_id,invoice_id,file_name,storage_path,mime_type,file_size,document_type,uploaded_at").order("uploaded_at",{ascending:false});
  if(docsError){list.textContent="Unable to load documents: "+docsError.message; if(message)message.textContent=docsError.message;return;}
  list.replaceChildren();
@@ -1261,316 +1166,878 @@ async function loadInvoicesForAdminRequest(){
  const req=mdaAdminRequestsCache.find(r=>r.id===requestId);if(!req)return;
  const {data:invoices,error}=await supabaseClient.from("invoices").select("id,invoice_number,status,quotation_id").eq("client_id",req.client_id).order("created_at",{ascending:false});
  if(error){setMessage("adminDocumentMessage","Unable to load invoices: "+error.message);return;}
- (invoices||[]).forEach(inv=>{
-  const label=(inv.invoice_number||inv.id)+" — "+(inv.status||"Unknown");
-  invoiceSelect.add(new Option(label,inv.id));
- });
+ const quoteIds=(invoices||[]).map(i=>i.quotation_id).filter(Boolean);
+ if(!quoteIds.length)return;
+ const {data:quotes,error:quoteError}=await supabaseClient.from("quotations").select("id,request_id").in("id",quoteIds);
+ if(quoteError){setMessage("adminDocumentMessage","Unable to match invoices: "+quoteError.message);return;}
+ (invoices||[]).filter(i=>quotes?.some(q=>q.id===i.quotation_id&&q.request_id===requestId)).forEach(i=>invoiceSelect.add(new Option(i.invoice_number+" — "+i.status,i.id)));
 }
-document.getElementById("adminDocumentRequest")?.addEventListener("change",loadInvoicesForAdminRequest);
 
-document.getElementById("adminDocumentForm")?.addEventListener("submit",async function(e){
- e.preventDefault();
- const message=document.getElementById("adminDocumentMessage");
- const button=document.getElementById("adminDocumentUploadButton");
- if(!(await checkMdaAdmin())){setMessage("adminDocumentMessage","Administrator access required.");return;}
+document.getElementById("adminDocumentRequest").addEventListener("change",loadInvoicesForAdminRequest);
+document.getElementById("adminDocumentType").addEventListener("change",()=>{
+ const type=document.getElementById("adminDocumentType").value;
+ document.getElementById("adminDocumentInvoice").required=(type==="Completed Deliverable");
+});
+
+document.getElementById("adminDocumentForm").addEventListener("submit",async function(e){
+ e.preventDefault();const message=document.getElementById("adminDocumentMessage"),button=document.getElementById("adminDocumentUploadButton");
+ if(!(await checkMdaAdmin())){message.textContent="Administrator access denied.";return;}
  const requestId=document.getElementById("adminDocumentRequest").value;
- const invoiceId=document.getElementById("adminDocumentInvoice").value||null;
- const docType=document.getElementById("adminDocumentType").value;
- const fileInput=document.getElementById("adminDocumentFile");
- const file=fileInput?.files?.[0];
  const req=mdaAdminRequestsCache.find(r=>r.id===requestId);
- if(!req){setMessage("adminDocumentMessage","Please select a client service request.");return;}
- if(docType==="Completed Deliverable"&&!invoiceId){setMessage("adminDocumentMessage","Completed deliverables must be linked to an invoice.");return;}
- if(!file){setMessage("adminDocumentMessage","Please choose a file to upload.");return;}
- if(file.size>20*1024*1024){setMessage("adminDocumentMessage","File size must be 20 MB or less.");return;}
- button.disabled=true;button.textContent="Uploading...";setMessage("adminDocumentMessage","Uploading document...");
+ const file=document.getElementById("adminDocumentFile").files[0];
+ const type=document.getElementById("adminDocumentType").value;
+ const invoiceId=document.getElementById("adminDocumentInvoice").value||null;
+ if(!req||!file){message.textContent="Select a service request and a file.";return;}
+ if(file.size>20971520){message.textContent="The selected file exceeds the 20 MB limit.";return;}
+ if(type==="Completed Deliverable"&&!invoiceId){message.textContent="Select the invoice related to this completed deliverable.";return;}
+ button.disabled=true;message.textContent="Uploading document...";
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const storagePath=req.client_id+"/"+Date.now()+"_"+safeName;
- const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(storagePath,file);
- if(uploadError){setMessage("adminDocumentMessage","Upload failed: "+uploadError.message);button.disabled=false;button.textContent="Upload Document";return;}
- const {error:dbError}=await supabaseClient.from("documents").insert([{
-  client_id:req.client_id,
-  request_id:req.id,
-  invoice_id:invoiceId,
-  file_name:file.name,
-  storage_path:storagePath,
-  mime_type:file.type||"application/octet-stream",
-  file_size:file.size,
-  document_type:docType
- }]);
- button.disabled=false;button.textContent="Upload Document";
- if(dbError){setMessage("adminDocumentMessage","Unable to save document record: "+dbError.message);return;}
- this.reset();
- setMessage("adminDocumentMessage","Document uploaded successfully.");
+ const path=req.client_id+"/"+req.id+"/"+Date.now()+"_"+safeName;
+ const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(path,file,{upsert:false,contentType:file.type||undefined});
+ if(uploadError){message.textContent="File upload failed: "+uploadError.message;button.disabled=false;return;}
+ const record={client_id:req.client_id,request_id:req.id,invoice_id:invoiceId,file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,document_type:type};
+ const {error:recordError}=await supabaseClient.from("documents").insert([record]);
+ if(recordError){message.textContent="The file uploaded, but its document record could not be saved: "+recordError.message+". Keep this path for recovery: "+path;button.disabled=false;return;}
+ this.reset();document.getElementById("adminDocumentInvoice").required=false;
+ message.textContent="Document uploaded and registered successfully.";button.disabled=false;
  await loadAdminDocuments();
 });
 
+document.getElementById("clientDocumentUploadForm").addEventListener("submit",async function(e){
+ e.preventDefault();const message=document.getElementById("clientDocumentsMessage"),button=document.getElementById("clientDocumentUploadButton");
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();const user=sessionData?.session?.user;
+ if(sessionError||!user){message.textContent="Please log in again.";return;}
+ const requestId=document.getElementById("clientDocumentRequest").value,file=document.getElementById("clientDocumentFile").files[0];
+ if(!requestId||!file){message.textContent="Select your service request and a file.";return;}
+ if(file.size>20971520){message.textContent="The selected file exceeds the 20 MB limit.";return;}
+ button.disabled=true;message.textContent="Uploading your document...";
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+requestId+"/"+Date.now()+"_"+safeName;
+ const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(path,file,{upsert:false,contentType:file.type||undefined});
+ if(uploadError){message.textContent="Upload failed: "+uploadError.message;button.disabled=false;return;}
+ const record={client_id:user.id,request_id:requestId,file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,document_type:"Client Upload"};
+ const {error:recordError}=await supabaseClient.from("documents").insert([record]);
+ if(recordError){message.textContent="The file uploaded, but its record could not be saved: "+recordError.message+". Keep this path for support: "+path;button.disabled=false;return;}
+ this.reset();message.textContent="Your document has been uploaded successfully.";button.disabled=false;await loadClientDocuments();
+});
+
 async function loadClientDocuments(){
- const list=document.getElementById("clientDocumentsList");
- const message=document.getElementById("clientDocumentsMessage");
- const requestSelect=document.getElementById("clientDocumentRequest");
- if(!list)return;
- const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
- const user=sessionData?.session?.user;
+ const list=document.getElementById("clientDocumentsList"),message=document.getElementById("clientDocumentsMessage");
+ if(!list||!message)return;
+ const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();const user=sessionData?.session?.user;
  if(sessionError||!user){list.textContent="Please log in again.";return;}
- if(requestSelect){
-  const {data:reqs}=await supabaseClient.from("service_requests").select("id,service_name,service_category,status").eq("client_id",user.id).order("created_at",{ascending:false});
-  requestSelect.replaceChildren(new Option("Select a service request",""));
-  (reqs||[]).forEach(r=>requestSelect.add(new Option((r.service_name||r.service_category||"Service")+" ("+(r.status||"Submitted")+")",r.id)));
- }
- const {data:docs,error}=await supabaseClient.from("documents").select("id,request_id,invoice_id,file_name,storage_path,document_type,uploaded_at").eq("client_id",user.id).order("uploaded_at",{ascending:false});
- if(error){list.textContent="Unable to load your documents: "+error.message;return;}
- const {data:invoices}=await supabaseClient.from("invoices").select("id,status").eq("client_id",user.id);
+ list.textContent="Loading your documents...";message.textContent="";
+ const requestSelect=document.getElementById("clientDocumentRequest");
+ if(requestSelect){const {data:requests,error:requestError}=await supabaseClient.from("service_requests").select("id,service_name,service_category,status").eq("client_id",user.id).order("created_at",{ascending:false});requestSelect.replaceChildren(new Option("Select a service request",""));if(requestError){message.textContent="Unable to load your service requests: "+requestError.message;}else (requests||[]).forEach(r=>requestSelect.add(new Option((r.service_name||r.service_category)+" — "+r.status,r.id)));}
+ const {data:docs,error}=await supabaseClient.from("documents").select("id,file_name,storage_path,document_type,invoice_id,uploaded_at").eq("client_id",user.id).order("uploaded_at",{ascending:false});
+ if(error){list.textContent="Unable to load your documents.";message.textContent=error.message;return;}
  list.replaceChildren();
- if(!docs?.length){list.textContent="No documents uploaded yet.";if(message)message.textContent="";return;}
+ if(!docs?.length){list.textContent="No documents have been uploaded to your account yet.";return;}
  for(const d of docs){
   const card=document.createElement("div");card.className="service-card";
-  [["File: ",d.file_name],["Type: ",d.document_type],["Uploaded: ",d.uploaded_at?new Date(d.uploaded_at).toLocaleString():"Unknown"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+(v??"");card.appendChild(p);});
-  const linkedInvoice=(invoices||[]).find(i=>i.id===d.invoice_id);
-  const canDownload=d.document_type!=="Completed Deliverable"||(linkedInvoice&&linkedInvoice.status==="Paid");
-  if(canDownload){
-   const btn=document.createElement("button");btn.type="button";btn.className="btn btn-blue";btn.textContent="Download";
-   btn.addEventListener("click",async()=>{btn.disabled=true;const {data,error}=await supabaseClient.storage.from("mda-client-documents").createSignedUrl(d.storage_path,60);btn.disabled=false;if(error){if(message)message.textContent="Unable to create download link: "+error.message;return;}window.open(data.signedUrl,"_blank","noopener");});
-   card.appendChild(btn);
+  const title=document.createElement("p");title.textContent="File: "+d.file_name;card.appendChild(title);
+  const kind=document.createElement("p");kind.textContent="Type: "+d.document_type;card.appendChild(kind);
+  const date=document.createElement("p");date.textContent="Uploaded: "+(d.uploaded_at?new Date(d.uploaded_at).toLocaleString():"Unknown");card.appendChild(date);
+  if(d.document_type==="Work In Progress"){
+   const note=document.createElement("p");note.textContent="Work is in progress. This file is not available for client download.";card.appendChild(note);
+  }else if(d.document_type==="Completed Deliverable"){
+   let paid=false;
+   if(d.invoice_id){const {data:invoice}=await supabaseClient.from("invoices").select("status").eq("id",d.invoice_id).maybeSingle();paid=invoice?.status==="Paid";}
+   if(!paid){const note=document.createElement("p");note.textContent="Available after the related invoice has been fully paid.";card.appendChild(note);}
+   else addClientDownloadButton(card,d,message);
   }else{
-   const p=document.createElement("p");p.textContent="Completed deliverable will be available once the related invoice is fully paid.";card.appendChild(p);
+   addClientDownloadButton(card,d,message);
   }
   list.appendChild(card);
  }
- if(message)message.textContent="";
-}
-window.loadClientDocuments=loadClientDocuments;
-
-document.getElementById("clientDocumentUploadForm")?.addEventListener("submit",async function(e){
- e.preventDefault();
- const message=document.getElementById("clientDocumentsMessage");
- const button=document.getElementById("clientDocumentUploadButton");
- const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
- const user=sessionData?.session?.user;
- if(sessionError||!user){setMessage("clientDocumentsMessage","Please log in again.");return;}
- const requestId=document.getElementById("clientDocumentRequest").value;
- const file=document.getElementById("clientDocumentFile")?.files?.[0];
- if(!requestId){setMessage("clientDocumentsMessage","Please select a service request.");return;}
- if(!file){setMessage("clientDocumentsMessage","Please choose a file.");return;}
- if(file.size>20*1024*1024){setMessage("clientDocumentsMessage","File size must be 20 MB or less.");return;}
- button.disabled=true;button.textContent="Uploading...";setMessage("clientDocumentsMessage","Uploading your document...");
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const storagePath=user.id+"/"+Date.now()+"_"+safeName;
- const {error:uploadError}=await supabaseClient.storage.from("mda-client-documents").upload(storagePath,file);
- if(uploadError){setMessage("clientDocumentsMessage","Upload failed: "+uploadError.message);button.disabled=false;button.textContent="Upload My Document";return;}
- const {error:dbError}=await supabaseClient.from("documents").insert([{
-  client_id:user.id,
-  request_id:requestId,
-  file_name:file.name,
-  storage_path:storagePath,
-  mime_type:file.type||"application/octet-stream",
-  file_size:file.size,
-  document_type:"Client Upload"
- }]);
- button.disabled=false;button.textContent="Upload My Document";
- if(dbError){setMessage("clientDocumentsMessage","Unable to record document: "+dbError.message);return;}
- this.reset();
- setMessage("clientDocumentsMessage","Document uploaded successfully.");
- await loadClientDocuments();
-});
-
-// ---------------- MDA FINANCIAL REPORTS & STATEMENTS ----------------
-let mdaRevenueChartInstance = null;
-let mdaCashChartInstance = null;
-let mdaLatestStatementSnapshot = null;
-
-function mdaFilterByPeriod(items, months, dateField) {
- const m = Number(months || 0);
- if (!m) return items || [];
- const cutoff = new Date();
- cutoff.setMonth(cutoff.getMonth() - m);
- return (items || []).filter(item => {
-  const raw = item?.[dateField];
-  if (!raw) return true;
-  const d = new Date(raw);
-  return Number.isNaN(d.getTime()) ? true : d >= cutoff;
- });
 }
 
-async function loadFinancialReports() {
- const kpisHost = document.getElementById("reportsKpis");
- const chartsHost = document.getElementById("reportsCharts");
- const statementsHost = document.getElementById("statementsHost");
- const entriesHost = document.getElementById("entriesList");
- if (!kpisHost || !chartsHost || !statementsHost || !entriesHost) return;
- if (!(await checkMdaAdmin())) return;
+function addClientDownloadButton(card,doc,message){
+ const button=document.createElement("button");button.className="btn btn-blue";button.type="button";button.textContent="Download Document";
+ button.addEventListener("click",async()=>{button.disabled=true;const {data,error}=await supabaseClient.storage.from("mda-client-documents").createSignedUrl(doc.storage_path,60);button.disabled=false;if(error){message.textContent="Download unavailable: "+error.message;return;}window.open(data.signedUrl,"_blank","noopener");});
+ card.appendChild(button);
+}
+window.loadClientDocuments=loadClientDocuments;window.loadAdminDocuments=loadAdminDocuments;
+// ---------------- MDA FINANCIAL REPORTS ----------------
+let mdaReportData=null;
 
- const currency = document.getElementById("reportCurrency")?.value || "USD";
- const months = Number(document.getElementById("reportRange")?.value || 12);
- setMessage("reportsMessage", "Loading financial reports and statements...");
+(function(){
+ if(document.getElementById("mdaReportStyles"))return;
+ const s=document.createElement("style");s.id="mdaReportStyles";
+ s.textContent=".rpt-card{border:1px solid #d5deea;border-radius:10px;padding:14px;margin:14px 0;background:#f8faff}.rpt-card h4{margin:0 0 10px;color:#092957}.rpt-row{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr minmax(100px,auto);gap:8px;align-items:center;margin:6px 0;font-size:13px}.rpt-track{background:#e3eaf5;border-radius:5px;height:14px;overflow:hidden}.rpt-fill{background:#0755D8;height:100%;border-radius:5px}.rpt-value{text-align:right;font-weight:bold}.rpt-empty{color:#56647a}.rpt-kpi h2{font-size:20px!important;overflow-wrap:anywhere}.rpt-kpi small{color:#56647a}";
+ document.head.appendChild(s);
+})();
 
- const [invoicesRes, paymentsRes, entriesRes] = await Promise.all([
-  supabaseClient.from("invoices").select("id,currency,total,status,issue_date,created_at").eq("currency", currency),
-  supabaseClient.from("payments").select("id,amount,currency,status,verified_at,created_at").eq("currency", currency).eq("status", "Verified"),
-  supabaseClient.from("statement_entries").select("id,entry_date,kind,category,description,amount,currency,created_at").eq("currency", currency).order("entry_date", { ascending: false })
+async function loadFinancialReports(){
+ const msg=document.getElementById("reportsMessage");if(!msg)return;
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ msg.textContent="Loading financial reports...";
+ const [pay,inv,quo,req]=await Promise.all([
+  supabaseClient.from("payments").select("id,invoice_id,amount,currency,payment_method,status,created_at,verified_at"),
+  supabaseClient.from("invoices").select("id,quotation_id,currency,total,status"),
+  supabaseClient.from("quotations").select("id,request_id,currency,total,status,issue_date,created_at"),
+  supabaseClient.from("service_requests").select("id,service_category")
  ]);
+ const failed=[pay,inv,quo,req].find(r=>r.error);
+ if(failed){msg.textContent="Unable to load reports: "+failed.error.message;return;}
+ mdaReportData={payments:pay.data||[],invoices:inv.data||[],quotations:quo.data||[],requests:req.data||[]};
+ renderFinancialReports();
+ msg.textContent="Reports updated "+new Date().toLocaleString()+".";
+}
 
- if (invoicesRes.error || paymentsRes.error) {
-  setMessage("reportsMessage", "Unable to load invoice/payment totals: " + (invoicesRes.error?.message || paymentsRes.error?.message));
-  return;
+function rptBars(host,title,rows,cur){
+ const card=document.createElement("div");card.className="rpt-card";
+ const h=document.createElement("h4");h.textContent=title+" ("+cur+")";card.appendChild(h);
+ if(!rows.length||rows.every(r=>!r.value)){
+  const p=document.createElement("p");p.className="rpt-empty";p.textContent="No data for this period.";card.appendChild(p);host.appendChild(card);return;
  }
+ const max=Math.max(...rows.map(r=>r.value));
+ rows.forEach(r=>{
+  const row=document.createElement("div");row.className="rpt-row";
+  const label=document.createElement("span");label.textContent=r.label;
+  const track=document.createElement("div");track.className="rpt-track";
+  const fill=document.createElement("div");fill.className="rpt-fill";fill.style.width=(max?(r.value/max*100):0)+"%";track.appendChild(fill);
+  const value=document.createElement("span");value.className="rpt-value";value.textContent=mdaMoney(r.value,cur)+(r.note?" · "+r.note:"");
+  row.append(label,track,value);card.appendChild(row);
+ });
+ host.appendChild(card);
+}
 
- const invoices = mdaFilterByPeriod(invoicesRes.data || [], months, "issue_date");
- const verifiedPayments = mdaFilterByPeriod(paymentsRes.data || [], months, "verified_at");
- const entries = entriesRes.error ? [] : mdaFilterByPeriod(entriesRes.data || [], months, "entry_date");
+function renderFinancialReports(){
+ const d=mdaReportData;if(!d)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inRange=dt=>!start||dt>=start;
+ const invById=new Map(d.invoices.map(i=>[i.id,i]));
+ const quoById=new Map(d.quotations.map(q=>[q.id,q]));
+ const reqById=new Map(d.requests.map(r=>[r.id,r]));
+ const cOf=p=>p.currency||invById.get(p.invoice_id)?.currency||"USD";
+ const dOf=p=>new Date(p.verified_at||p.created_at);
+ const sum=(arr,c)=>arr.filter(p=>cOf(p)===c).reduce((s,p)=>s+Number(p.amount||0),0);
 
- const revenue = invoices.reduce((s, i) => s + Number(i.total || 0), 0);
- const verifiedCashIn = verifiedPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
- const expenses = entries.filter(e => e.kind === "Expense").reduce((s, e) => s + Number(e.amount || 0), 0);
- const assets = entries.filter(e => e.kind === "Asset Purchase").reduce((s, e) => s + Number(e.amount || 0), 0);
- const ownerCapital = entries.filter(e => e.kind === "Owner Capital").reduce((s, e) => s + Number(e.amount || 0), 0);
- const ownerDrawings = entries.filter(e => e.kind === "Owner Drawings").reduce((s, e) => s + Number(e.amount || 0), 0);
- const loanReceived = entries.filter(e => e.kind === "Loan Received").reduce((s, e) => s + Number(e.amount || 0), 0);
- const loanRepayment = entries.filter(e => e.kind === "Loan Repayment").reduce((s, e) => s + Number(e.amount || 0), 0);
+ const verifiedAll=d.payments.filter(p=>p.status==="Verified");
+ const verified=verifiedAll.filter(p=>inRange(dOf(p)));
+ const pending=d.payments.filter(p=>p.status==="Pending Verification");
 
- const netIncome = revenue - expenses;
- const netCashFlow = verifiedCashIn + ownerCapital + loanReceived - expenses - assets - ownerDrawings - loanRepayment;
- const receivables = Math.max(0, revenue - verifiedCashIn);
-
- kpisHost.replaceChildren();
- [
-  ["Invoiced Revenue", mdaMoney(revenue, currency)],
-  ["Verified Cash Received", mdaMoney(verifiedCashIn, currency)],
-  ["Recorded Expenses", mdaMoney(expenses, currency)],
-  ["Net Income", mdaMoney(netIncome, currency)]
- ].forEach(([label, val]) => {
-  const card = document.createElement("div");
-  card.className = "service-card";
-  const h3 = document.createElement("h3"); h3.textContent = label;
-  const h2 = document.createElement("h2"); h2.textContent = val;
-  card.append(h3, h2);
-  kpisHost.appendChild(card);
+ // Outstanding balances (all open invoices, regardless of period)
+ const out={USD:0,ZWG:0},outCount={USD:0,ZWG:0};
+ d.invoices.forEach(i=>{
+  if(["Paid","Cancelled"].includes(i.status))return;
+  const paid=verifiedAll.filter(p=>p.invoice_id===i.id).reduce((s,p)=>s+Number(p.amount||0),0);
+  const bal=Math.max(0,Number(i.total||0)-paid);
+  if(bal>0){const c=i.currency||"USD";out[c]=(out[c]||0)+bal;outCount[c]=(outCount[c]||0)+1;}
  });
 
- chartsHost.replaceChildren();
- if (window.Chart) {
-  const c1 = document.createElement("canvas"); c1.style.maxHeight = "260px";
-  const c2 = document.createElement("canvas"); c2.style.maxHeight = "260px";
-  chartsHost.append(c1, c2);
-  if (mdaRevenueChartInstance) mdaRevenueChartInstance.destroy();
-  if (mdaCashChartInstance) mdaCashChartInstance.destroy();
-  mdaRevenueChartInstance = new window.Chart(c1, {
-   type: "bar",
-   data: {
-    labels: ["Revenue", "Expenses", "Net Income"],
-    datasets: [{ label: currency, data: [revenue, expenses, netIncome], backgroundColor: ["#0755D8", "#d97706", "#168b50"] }]
-   },
-   options: { responsive: true, plugins: { legend: { display: false } } }
-  });
-  mdaCashChartInstance = new window.Chart(c2, {
-   type: "bar",
-   data: {
-    labels: ["Verified Cash In", "Receivables", "Net Cash Flow"],
-    datasets: [{ label: currency, data: [verifiedCashIn, receivables, netCashFlow], backgroundColor: ["#092957", "#F5BD28", "#0755D8"] }]
-   },
-   options: { responsive: true, plugins: { legend: { display: false } } }
-  });
- }
+ // Quotations (issued = anything that is not a draft)
+ const qIn=d.quotations.filter(q=>inRange(new Date(q.issue_date||q.created_at)));
+ const issued=qIn.filter(q=>q.status!=="Draft");
+ const accepted=issued.filter(q=>q.status==="Accepted");
+ const rejected=issued.filter(q=>q.status==="Rejected");
+ const rate=issued.length?Math.round(accepted.length/issued.length*100):0;
+ const qValue=(arr,c)=>arr.filter(q=>(q.currency||"USD")===c).reduce((s,q)=>s+Number(q.total||0),0);
 
- mdaLatestStatementSnapshot = {
-  currency,
-  months,
-  revenue,
-  expenses,
-  netIncome,
-  verifiedCashIn,
-  assets,
-  ownerCapital,
-  ownerDrawings,
-  loanReceived,
-  loanRepayment,
-  netCashFlow,
-  receivables
- };
+ // KPI cards
+ const kpis=document.getElementById("reportsKpis");kpis.replaceChildren();
+ [
+  ["Payments received (USD)",mdaMoney(sum(verified,"USD"),"USD"),verified.filter(p=>cOf(p)==="USD").length+" verified payments"],
+  ["Payments received (ZWG)",mdaMoney(sum(verified,"ZWG"),"ZWG"),verified.filter(p=>cOf(p)==="ZWG").length+" verified payments"],
+  ["Outstanding (USD)",mdaMoney(out.USD,"USD"),outCount.USD+" open invoices"],
+  ["Outstanding (ZWG)",mdaMoney(out.ZWG,"ZWG"),outCount.ZWG+" open invoices"],
+  ["Awaiting verification",mdaMoney(sum(pending,"USD"),"USD")+" / "+mdaMoney(sum(pending,"ZWG"),"ZWG"),pending.length+" submissions"],
+  ["Quotations issued",String(issued.length),mdaMoney(qValue(issued,"USD"),"USD")+" / "+mdaMoney(qValue(issued,"ZWG"),"ZWG")],
+  ["Quotations accepted",accepted.length+" ("+rate+"%)",mdaMoney(qValue(accepted,"USD"),"USD")+" / "+mdaMoney(qValue(accepted,"ZWG"),"ZWG")],
+  ["Rejected quotations",String(rejected.length),(issued.length-accepted.length-rejected.length)+" still awaiting response"]
+ ].forEach(([label,value,sub])=>{
+  const card=document.createElement("div");card.className="service-card rpt-kpi";
+  const h3=document.createElement("h3");h3.textContent=label;
+  const h2=document.createElement("h2");h2.textContent=value;
+  const small=document.createElement("small");small.textContent=sub;
+  card.append(h3,h2,small);kpis.appendChild(card);
+ });
 
- statementsHost.replaceChildren();
- const plBox = document.createElement("div"); plBox.className = "statement-box";
- plBox.innerHTML = "<h4>Statement of Profit or Loss</h4><p>Revenue (Invoices): <strong>" + mdaMoney(revenue, currency) + "</strong></p><p>Expenses: <strong>" + mdaMoney(expenses, currency) + "</strong></p><p>Net Profit / (Loss): <strong>" + mdaMoney(netIncome, currency) + "</strong></p>";
- const cfBox = document.createElement("div"); cfBox.className = "statement-box";
- cfBox.innerHTML = "<h4>Cash Flow Summary</h4><p>Verified Cash In: <strong>" + mdaMoney(verifiedCashIn, currency) + "</strong></p><p>Owner Capital / Loans In: <strong>" + mdaMoney(ownerCapital + loanReceived, currency) + "</strong></p><p>Expenses / Assets / Drawings / Loans Out: <strong>" + mdaMoney(expenses + assets + ownerDrawings + loanRepayment, currency) + "</strong></p><p>Net Cash Flow: <strong>" + mdaMoney(netCashFlow, currency) + "</strong></p>";
- const fpBox = document.createElement("div"); fpBox.className = "statement-box";
- fpBox.innerHTML = "<h4>Position &amp; Equity Summary</h4><p>Receivables (Invoiced less Verified): <strong>" + mdaMoney(receivables, currency) + "</strong></p><p>Equipment / Assets Recorded: <strong>" + mdaMoney(assets, currency) + "</strong></p><p>Owner Capital less Drawings: <strong>" + mdaMoney(ownerCapital - ownerDrawings, currency) + "</strong></p>";
- statementsHost.append(plBox, cfBox, fpBox);
+ const charts=document.getElementById("reportsCharts");charts.replaceChildren();
 
- entriesHost.replaceChildren();
- if (!entries.length) {
-  entriesHost.textContent = entriesRes.error ? "Statement entries table not configured yet." : "No statement entries recorded for this selection.";
- } else {
-  entries.forEach(item => {
-   const row = document.createElement("div");
-   row.className = "payment-entry";
-   row.textContent = (item.entry_date || "") + " | " + item.kind + (item.category ? " (" + item.category + ")" : "") + " | " + mdaMoney(item.amount, currency) + (item.description ? " — " + item.description : "");
-   entriesHost.appendChild(row);
-  });
- }
+ // Monthly income trend
+ const monthKey=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+ const monthly=new Map();
+ let from=start;
+ if(!from&&verified.length)from=new Date(Math.min(...verified.map(p=>dOf(p).getTime())));
+ if(from){for(let m=new Date(from.getFullYear(),from.getMonth(),1);m<=now;m=new Date(m.getFullYear(),m.getMonth()+1,1))monthly.set(monthKey(m),0);}
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{const k=monthKey(dOf(p));monthly.set(k,(monthly.get(k)||0)+Number(p.amount||0));});
+ const monthRows=[...monthly.entries()].map(([k,v])=>{
+  const [y,m]=k.split("-");return{label:new Date(Number(y),Number(m)-1,1).toLocaleString(undefined,{month:"short",year:"numeric"}),value:v};
+ });
+ rptBars(charts,"Monthly income trend",monthRows,cur);
 
- setMessage("reportsMessage", "Reports updated (" + currency + ").");
+ // Revenue by service category
+ const byCat=new Map();
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{
+  const q=quoById.get(invById.get(p.invoice_id)?.quotation_id);
+  const cat=reqById.get(q?.request_id)?.service_category||"Uncategorised";
+  byCat.set(cat,(byCat.get(cat)||0)+Number(p.amount||0));
+ });
+ rptBars(charts,"Revenue by service category",[...byCat.entries()].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value),cur);
+
+ // Payment methods
+ const byMethod=new Map();
+ verified.filter(p=>cOf(p)===cur).forEach(p=>{
+  const k=p.payment_method||"Not specified";const e=byMethod.get(k)||{value:0,count:0};
+  e.value+=Number(p.amount||0);e.count++;byMethod.set(k,e);
+ });
+ rptBars(charts,"Payment methods used",[...byMethod.entries()].map(([label,e])=>({label,value:e.value,note:e.count+" pmt"+(e.count===1?"":"s")})).sort((a,b)=>b.value-a.value),cur);
 }
-window.loadFinancialReports = loadFinancialReports;
 
-document.getElementById("refreshReportsButton")?.addEventListener("click", loadFinancialReports);
-document.getElementById("reportCurrency")?.addEventListener("change", loadFinancialReports);
-document.getElementById("reportRange")?.addEventListener("change", loadFinancialReports);
+document.getElementById("refreshReportsButton").addEventListener("click",loadFinancialReports);
+document.getElementById("reportCurrency").addEventListener("change",renderFinancialReports);
+document.getElementById("reportRange").addEventListener("change",renderFinancialReports);
+window.loadFinancialReports=loadFinancialReports;
+  // ---------------- MDA FINANCIAL REPORTS: CHARTS (replaces old rendering) ----------------
+let mdaCharts=[];
+(function(){
+ if(document.getElementById("mdaChartStyles"))return;
+ const s=document.createElement("style");s.id="mdaChartStyles";
+ s.textContent=".rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.rpt-grid .rpt-card{margin:0;min-width:0;background:#fff;box-shadow:0 4px 15px rgba(9,41,87,.07)}.rpt-wide{grid-column:1/-1}.rpt-canvas{position:relative;height:300px}.rpt-sub{display:block;color:#56647a;margin:-4px 0 10px;font-size:12px}";
+ document.head.appendChild(s);
+})();
 
-document.getElementById("statementEntryForm")?.addEventListener("submit", async function (e) {
- e.preventDefault();
- if (!(await checkMdaAdmin())) {
-  setMessage("statementsMessage", "Administrator access required.");
-  return;
- }
- const payload = {
-  entry_date: document.getElementById("stDate").value,
-  kind: document.getElementById("stKind").value,
-  category: document.getElementById("stCategory").value.trim() || null,
-  description: document.getElementById("stDesc").value.trim() || null,
-  amount: Number(document.getElementById("stAmount").value),
-  currency: document.getElementById("stCurrency").value
+function renderFinancialReports(){
+ const d=mdaReportData;if(!d)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inRange=dt=>!start||dt>=start;
+ const invById=new Map(d.invoices.map(i=>[i.id,i]));
+ const quoById=new Map(d.quotations.map(q=>[q.id,q]));
+ const reqById=new Map(d.requests.map(r=>[r.id,r]));
+ const cOf=p=>p.currency||invById.get(p.invoice_id)?.currency||"USD";
+ const dOf=p=>new Date(p.verified_at||p.created_at);
+ const amt=arr=>arr.reduce((s,p)=>s+Number(p.amount||0),0);
+ const sum=(arr,c)=>amt(arr.filter(p=>cOf(p)===c));
+ const verifiedAll=d.payments.filter(p=>p.status==="Verified");
+ const verified=verifiedAll.filter(p=>inRange(dOf(p)));
+ const pending=d.payments.filter(p=>p.status==="Pending Verification");
+
+ const out={USD:0,ZWG:0},outCount={USD:0,ZWG:0};
+ d.invoices.forEach(i=>{
+  if(["Paid","Cancelled"].includes(i.status))return;
+  const bal=Math.max(0,Number(i.total||0)-amt(verifiedAll.filter(p=>p.invoice_id===i.id)));
+  if(bal>0){const c=i.currency||"USD";out[c]=(out[c]||0)+bal;outCount[c]=(outCount[c]||0)+1;}
+ });
+
+ const qIn=d.quotations.filter(q=>inRange(new Date(q.issue_date||q.created_at)));
+ const issued=qIn.filter(q=>q.status!=="Draft");
+ const accepted=issued.filter(q=>q.status==="Accepted");
+ const rejected=issued.filter(q=>q.status==="Rejected");
+ const awaiting=issued.length-accepted.length-rejected.length;
+ const rate=issued.length?Math.round(accepted.length/issued.length*100):0;
+ const qValue=(arr,c)=>arr.filter(q=>(q.currency||"USD")===c).reduce((s,q)=>s+Number(q.total||0),0);
+
+ // KPI cards
+ const kpis=document.getElementById("reportsKpis");kpis.replaceChildren();
+ [
+  ["Payments received (USD)",mdaMoney(sum(verified,"USD"),"USD"),verified.filter(p=>cOf(p)==="USD").length+" verified payments"],
+  ["Payments received (ZWG)",mdaMoney(sum(verified,"ZWG"),"ZWG"),verified.filter(p=>cOf(p)==="ZWG").length+" verified payments"],
+  ["Outstanding (USD)",mdaMoney(out.USD,"USD"),outCount.USD+" open invoices"],
+  ["Outstanding (ZWG)",mdaMoney(out.ZWG,"ZWG"),outCount.ZWG+" open invoices"],
+  ["Awaiting verification",mdaMoney(sum(pending,"USD"),"USD")+" / "+mdaMoney(sum(pending,"ZWG"),"ZWG"),pending.length+" submissions"],
+  ["Quotations issued",String(issued.length),mdaMoney(qValue(issued,"USD"),"USD")+" / "+mdaMoney(qValue(issued,"ZWG"),"ZWG")],
+  ["Quotations accepted",accepted.length+" ("+rate+"%)",mdaMoney(qValue(accepted,"USD"),"USD")+" / "+mdaMoney(qValue(accepted,"ZWG"),"ZWG")],
+  ["Rejected quotations",String(rejected.length),awaiting+" still awaiting response"]
+ ].forEach(([label,value,sub])=>{
+  const card=document.createElement("div");card.className="service-card rpt-kpi";
+  const h3=document.createElement("h3");h3.textContent=label;
+  const h2=document.createElement("h2");h2.textContent=value;
+  const small=document.createElement("small");small.textContent=sub;
+  card.append(h3,h2,small);kpis.appendChild(card);
+ });
+
+ // Charts
+ mdaCharts.forEach(c=>c.destroy());mdaCharts=[];
+ const charts=document.getElementById("reportsCharts");charts.replaceChildren();charts.className="rpt-grid";
+ if(!window.Chart){const p=document.createElement("p");p.textContent="The chart library did not load. Please refresh the page.";charts.appendChild(p);return;}
+ Chart.defaults.font.family="Arial, Helvetica, sans-serif";Chart.defaults.color="#56647a";
+ const money=v=>mdaMoney(v,cur);
+ const compact=v=>new Intl.NumberFormat(undefined,{notation:"compact",maximumFractionDigits:1}).format(v);
+ const PALETTE=["#092957","#0755D8","#F5BD28","#168b50","#6c8ebf","#c0392b","#8e44ad","#16a085","#e67e22"];
+ const grid={color:"#e8eef7"};
+ const legend={position:"bottom",labels:{usePointStyle:true,padding:14}};
+ const base={responsive:true,maintainAspectRatio:false};
+
+ const draw=(title,sub,wide,hasData,build)=>{
+  const card=document.createElement("div");card.className="rpt-card"+(wide?" rpt-wide":"");
+  const h=document.createElement("h4");h.textContent=title;card.appendChild(h);
+  if(sub){const s=document.createElement("small");s.className="rpt-sub";s.textContent=sub;card.appendChild(s);}
+  charts.appendChild(card);
+  if(!hasData){const p=document.createElement("p");p.className="rpt-empty";p.textContent="No data for this period.";card.appendChild(p);return;}
+  const wrap=document.createElement("div");wrap.className="rpt-canvas";
+  const canvas=document.createElement("canvas");wrap.appendChild(canvas);card.appendChild(wrap);
+  mdaCharts.push(new Chart(canvas,build(canvas.getContext("2d"))));
  };
- setMessage("statementsMessage", "Saving entry...");
- const { error } = await supabaseClient.from("statement_entries").insert([payload]);
- if (error) {
-  setMessage("statementsMessage", "Unable to save entry: " + error.message);
-  return;
- }
- this.reset();
- setMessage("statementsMessage", "Statement entry saved.");
- await loadFinancialReports();
+
+ const vCur=verified.filter(p=>cOf(p)===cur);
+
+ // 1. Monthly income + running total
+ const key=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+ const monthly=new Map();
+ let from=start;
+ if(!from&&vCur.length)from=new Date(Math.min(...vCur.map(p=>dOf(p).getTime())));
+ if(from){for(let m=new Date(from.getFullYear(),from.getMonth(),1);m<=now;m=new Date(m.getFullYear(),m.getMonth()+1,1))monthly.set(key(m),0);}
+ vCur.forEach(p=>{const k=key(dOf(p));monthly.set(k,(monthly.get(k)||0)+Number(p.amount||0));});
+ const mRows=[...monthly.entries()].map(([k,v])=>{const [y,m]=k.split("-");return{label:new Date(Number(y),Number(m)-1,1).toLocaleString(undefined,{month:"short",year:"2-digit"}),value:v};});
+ draw("Monthly income ("+cur+")","Bars show income received each month. The gold line is the running total.",true,mRows.some(r=>r.value>0),ctx=>{
+  const g=ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,"#0755D8");g.addColorStop(1,"rgba(7,85,216,.25)");
+  let run=0;const cum=mRows.map(r=>(run+=r.value));
+  return{type:"bar",data:{labels:mRows.map(r=>r.label),datasets:[
+   {type:"line",label:"Running total",data:cum,yAxisID:"y1",borderColor:"#F5BD28",backgroundColor:"#F5BD28",borderWidth:3,tension:.35,pointRadius:3,order:1},
+   {label:"Monthly income",data:mRows.map(r=>r.value),backgroundColor:g,borderRadius:6,maxBarThickness:46,order:2}
+  ]},options:{...base,interaction:{mode:"index",intersect:false},plugins:{legend,tooltip:{callbacks:{label:c=>c.dataset.label+": "+money(c.parsed.y)}}},
+   scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:compact},grid},y1:{position:"right",beginAtZero:true,ticks:{callback:compact},grid:{drawOnChartArea:false}}}}};
+ });
+
+ // 2. Revenue by service category
+ const byCat=new Map();
+ vCur.forEach(p=>{
+  const q=quoById.get(invById.get(p.invoice_id)?.quotation_id);
+  const cat=reqById.get(q?.request_id)?.service_category||"Uncategorised";
+  byCat.set(cat,(byCat.get(cat)||0)+Number(p.amount||0));
+ });
+ const cRows=[...byCat.entries()].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+ const cTotal=cRows.reduce((s,r)=>s+r.value,0);
+ draw("Revenue by service category ("+cur+")","Which services earn the most",false,cTotal>0,()=>({type:"bar",
+  data:{labels:cRows.map(r=>r.label),datasets:[{data:cRows.map(r=>r.value),backgroundColor:cRows.map((_,i)=>PALETTE[i%PALETTE.length]),borderRadius:6}]},
+  options:{...base,indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.x)+" ("+Math.round(c.parsed.x/cTotal*100)+"%)"}}},
+   scales:{x:{beginAtZero:true,ticks:{callback:compact},grid},y:{grid:{display:false}}}}}));
+
+ // 3. Payment methods
+ const byM=new Map();
+ vCur.forEach(p=>{const k=p.payment_method||"Not specified";const e=byM.get(k)||{value:0,count:0};e.value+=Number(p.amount||0);e.count++;byM.set(k,e);});
+ const pRows=[...byM.entries()].map(([label,e])=>({label,value:e.value,count:e.count})).sort((a,b)=>b.value-a.value);
+ const pTotal=pRows.reduce((s,r)=>s+r.value,0);
+ draw("Payment methods ("+cur+")","How clients pay you",false,pTotal>0,()=>({type:"doughnut",
+  data:{labels:pRows.map(r=>r.label),datasets:[{data:pRows.map(r=>r.value),backgroundColor:PALETTE,borderColor:"#fff",borderWidth:3}]},
+  options:{...base,cutout:"62%",plugins:{legend,tooltip:{callbacks:{label:c=>c.label+": "+money(c.parsed)+" ("+Math.round(c.parsed/pTotal*100)+"%) · "+pRows[c.dataIndex].count+" pmts"}}}}}));
+
+ // 4. Invoiced vs collected
+ const curInv=d.invoices.filter(i=>(i.currency||"USD")===cur&&i.status!=="Cancelled");
+ const ids=new Set(curInv.map(i=>i.id));
+ const invoiced=curInv.reduce((s,i)=>s+Number(i.total||0),0);
+ const collected=amt(verifiedAll.filter(p=>ids.has(p.invoice_id)));
+ const pendAmt=amt(pending.filter(p=>ids.has(p.invoice_id)));
+ const owing=Math.max(0,invoiced-collected-pendAmt);
+ draw("Invoiced vs collected ("+cur+")","Collected "+(invoiced?Math.round(collected/invoiced*100):0)+"% of "+money(invoiced)+" invoiced (all time)",false,invoiced>0,()=>({type:"doughnut",
+  data:{labels:["Collected","Pending verification","Still owing"],datasets:[{data:[collected,pendAmt,owing],backgroundColor:["#168b50","#F5BD28","#c0392b"],borderColor:"#fff",borderWidth:3}]},
+  options:{...base,cutout:"62%",plugins:{legend,tooltip:{callbacks:{label:c=>c.label+": "+money(c.parsed)}}}}}));
+
+ // 5. Quotation outcomes
+ draw("Quotation outcomes","Acceptance rate: "+rate+"% of issued quotations",false,issued.length>0,()=>({type:"bar",
+  data:{labels:["Issued","Accepted","Rejected","Awaiting"],datasets:[{data:[issued.length,accepted.length,rejected.length,awaiting],backgroundColor:["#0755D8","#168b50","#c0392b","#F5BD28"],borderRadius:6,maxBarThickness:60}]},
+  options:{...base,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid}}}}));
+}
+// ---------------- MDA FINANCIAL STATEMENTS ----------------
+let mdaStData=null;
+(function(){
+ if(document.getElementById("mdaStStyles"))return;
+ const s=document.createElement("style");s.id="mdaStStyles";
+ s.textContent=".st-table{width:100%;border-collapse:collapse;font-size:14px}.st-table td{padding:6px 8px}.st-table td:last-child{text-align:right;white-space:nowrap}.st-h td{background:#eef3fa;font-weight:bold;color:#092957}.st-t td{font-weight:bold;border-top:2px solid #092957}.st-in td:first-child{padding-left:22px}.st-note{font-size:12px;color:#56647a;margin:8px 0 0}";
+ document.head.appendChild(s);
+})();
+const stDateEl=document.getElementById("stDate");
+if(stDateEl)stDateEl.value=new Date().toISOString().slice(0,10);
+
+async function loadStatements(){
+ const msg=document.getElementById("statementsMessage");if(!msg)return;
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ msg.textContent="Loading statements...";
+ const [e,p,i]=await Promise.all([
+  supabaseClient.from("mda_finance_entries").select("id,entry_date,kind,category,description,amount,currency").order("entry_date",{ascending:false}),
+  supabaseClient.from("payments").select("invoice_id,amount,currency,status,created_at,verified_at"),
+  supabaseClient.from("invoices").select("id,currency,total,status,issue_date,created_at")
+ ]);
+ const f=[e,p,i].find(r=>r.error);
+ if(f){msg.textContent="Unable to load statements: "+f.error.message+" (have you run the SQL setup?)";return;}
+ mdaStData={entries:e.data||[],payments:p.data||[],invoices:i.data||[]};
+ renderStatements();renderEntries();
+ msg.textContent="Statements updated "+new Date().toLocaleString()+".";
+}
+
+function renderStatements(){
+ const d=mdaStData,host=document.getElementById("statementsHost");if(!d||!host)return;
+ const cur=document.getElementById("reportCurrency").value;
+ const months=Number(document.getElementById("reportRange").value);
+ const now=new Date();
+ const start=months>0?new Date(now.getFullYear(),now.getMonth()-(months-1),1):null;
+ const inP=t=>(!start||t>=start)&&t<=now;
+ const dt=s=>{s=String(s);return new Date(s.length===10?s+"T00:00:00":s);};
+ const fmt=v=>v<0?"("+mdaMoney(-v,cur)+")":mdaMoney(v,cur);
+ const E=d.entries.filter(x=>x.currency===cur).map(x=>({...x,t:dt(x.entry_date),a:Number(x.amount)}));
+ const invCur=new Map(d.invoices.map(x=>[x.id,x.currency||"USD"]));
+ const invs=d.invoices.filter(x=>(x.currency||"USD")===cur&&x.status!=="Cancelled").map(x=>({...x,t:dt(x.issue_date||x.created_at),a:Number(x.total||0)}));
+ const pays=d.payments.filter(x=>x.status==="Verified"&&(x.currency||invCur.get(x.invoice_id)||"USD")===cur).map(x=>({...x,t:dt(x.verified_at||x.created_at),a:Number(x.amount||0)}));
+ const sumK=(kind,fn)=>E.filter(x=>x.kind===kind&&(!fn||fn(x.t))).reduce((s,x)=>s+x.a,0);
+ const sumA=arr=>arr.reduce((s,x)=>s+x.a,0);
+
+ const sign={"Expense":-1,"Asset Purchase":-1,"Owner Capital":1,"Loan Received":1,"Loan Repayment":-1,"Owner Drawings":-1};
+ const bucket={"Expense":"exp","Asset Purchase":"inv","Owner Capital":"fin","Loan Received":"fin","Loan Repayment":"fin","Owner Drawings":"fin"};
+ const ev=pays.map(x=>({t:x.t,a:x.a,b:"client"}));
+ E.forEach(x=>ev.push({t:x.t,a:sign[x.kind]*x.a,b:bucket[x.kind]}));
+ const tot=fn=>ev.filter(fn).reduce((s,x)=>s+x.a,0);
+
+ const label=months>0?"Last "+months+" months: "+start.toLocaleDateString()+" to "+now.toLocaleDateString():"All time to "+now.toLocaleDateString();
+
+ // Income statement
+ const revenue=sumA(invs.filter(x=>inP(x.t)));
+ const byCat=new Map();
+ E.filter(x=>x.kind==="Expense"&&inP(x.t)).forEach(x=>{const c=x.category||"Other";byCat.set(c,(byCat.get(c)||0)+x.a);});
+ const totExp=[...byCat.values()].reduce((s,v)=>s+v,0);
+ const net=revenue-totExp;
+ const isRows=[["Revenue",null,"st-h"],["Services invoiced",revenue,"st-in"],["Operating expenses",null,"st-h"]];
+ [...byCat.entries()].sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>isRows.push([c,v,"st-in"]));
+ if(!byCat.size)isRows.push(["No expenses recorded",0,"st-in"]);
+ isRows.push(["Total operating expenses",totExp,"st-t"],["Net profit / (loss)",net,"st-t"],["Profit margin",revenue?(Math.round(net/revenue*1000)/10)+"%":"n/a","st-in"]);
+
+ // Cash flow statement
+ const inPer=x=>inP(x.t);
+ const opening=start?tot(x=>x.t<start):0;
+ const fromClients=tot(x=>x.b==="client"&&inPer(x)),expPaid=tot(x=>x.b==="exp"&&inPer(x)),invest=tot(x=>x.b==="inv"&&inPer(x));
+ const cap=sumK("Owner Capital",inP),loanIn=sumK("Loan Received",inP),loanOut=-sumK("Loan Repayment",inP),draw=-sumK("Owner Drawings",inP);
+ const netOp=fromClients+expPaid,netFin=cap+loanIn+loanOut+draw,netChange=netOp+invest+netFin;
+ const cfRows=[
+  ["Operating activities",null,"st-h"],["Cash received from clients",fromClients,"st-in"],["Operating expenses paid",expPaid,"st-in"],["Net cash from operating activities",netOp,"st-t"],
+  ["Investing activities",null,"st-h"],["Assets purchased",invest,"st-in"],["Net cash from investing activities",invest,"st-t"],
+  ["Financing activities",null,"st-h"],["Owner capital introduced",cap,"st-in"],["Loans received",loanIn,"st-in"],["Loan repayments",loanOut,"st-in"],["Owner drawings",draw,"st-in"],["Net cash from financing activities",netFin,"st-t"],
+  ["Net increase / (decrease) in cash",netChange,"st-t"],["Opening cash",opening,"st-in"],["Closing cash",opening+netChange,"st-t"]
+ ];
+
+ // Balance sheet (as at today)
+ const cash=tot(x=>x.t<=now);
+ const invAll=invs.filter(x=>x.t<=now),ids=new Set(invAll.map(x=>x.id));
+ const invoicedAll=sumA(invAll);
+ const receivables=invoicedAll-sumA(pays.filter(x=>ids.has(x.invoice_id)&&x.t<=now));
+ const le=t=>t<=now;
+ const fixed=sumK("Asset Purchase",le),loans=sumK("Loan Received",le)-sumK("Loan Repayment",le);
+ const capital=sumK("Owner Capital",le),drawings=sumK("Owner Drawings",le);
+ const retained=invoicedAll-sumK("Expense",le);
+ const assets=cash+receivables+fixed,equity=capital-drawings+retained,diff=Math.round((assets-(loans+equity))*100)/100;
+ const bsRows=[
+  ["Assets",null,"st-h"],["Cash",cash,"st-in"],["Accounts receivable (unpaid invoices)",receivables,"st-in"],["Equipment and assets (at cost)",fixed,"st-in"],["Total assets",assets,"st-t"],
+  ["Liabilities",null,"st-h"],["Loans outstanding",loans,"st-in"],["Total liabilities",loans,"st-t"],
+  ["Owner's equity",null,"st-h"],["Owner capital",capital,"st-in"],["Less: owner drawings",-drawings,"st-in"],["Retained earnings (profit to date)",retained,"st-in"],["Total equity",equity,"st-t"],
+  ["Total liabilities and equity",loans+equity,"st-t"],
+  ["Check",diff===0?"Balanced ✓":"Difference "+fmt(diff)+". Check cancelled invoices or payments.","st-in"]
+ ];
+
+ host.replaceChildren();
+ const stmt=(title,sub,rows)=>{
+  const card=document.createElement("div");card.className="rpt-card";
+  const h=document.createElement("h4");h.textContent=title+" ("+cur+")";card.appendChild(h);
+  const s=document.createElement("small");s.className="rpt-sub";s.textContent=sub;card.appendChild(s);
+  const table=document.createElement("table");table.className="st-table";
+  rows.forEach(([l,v,c])=>{const tr=document.createElement("tr");tr.className=c;const a=document.createElement("td");a.textContent=l;const b=document.createElement("td");b.textContent=v===null?"":(typeof v==="number"?fmt(v):v);tr.append(a,b);table.appendChild(tr);});
+  card.appendChild(table);host.appendChild(card);
+ };
+ stmt("Income Statement",label,isRows);
+   mdaStmtExport={cur,label,asAt:now.toLocaleDateString(),isRows,cfRows,bsRows};
+ stmt("Cash Flow Statement",label,cfRows);
+ stmt("Balance Sheet","As at "+now.toLocaleDateString(),bsRows);
+ const note=document.createElement("p");note.className="st-note";note.textContent="Simplified statements: no depreciation, tax or unpaid expenses. Figures depend on the entries recorded above.";host.appendChild(note);
+}
+
+function renderEntries(){
+ const host=document.getElementById("entriesList");if(!host||!mdaStData)return;
+ host.replaceChildren();
+ const rows=mdaStData.entries.slice(0,30);
+ if(!rows.length){host.textContent="No entries yet.";return;}
+ rows.forEach(x=>{
+  const card=document.createElement("div");card.className="payment-entry";
+  const p=document.createElement("p");p.textContent=x.entry_date+" · "+x.kind+(x.category?" · "+x.category:"")+" · "+mdaMoney(x.amount,x.currency)+(x.description?" · "+x.description:"");
+  const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Delete";
+  b.addEventListener("click",async()=>{if(!confirm("Delete this entry?"))return;b.disabled=true;const {error}=await supabaseClient.from("mda_finance_entries").delete().eq("id",x.id);if(error){setMessage("statementsMessage","Unable to delete: "+error.message);b.disabled=false;return;}await loadStatements();});
+  card.append(p,b);host.appendChild(card);
+ });
+}
+
+document.getElementById("statementEntryForm").addEventListener("submit",async function(e){
+ e.preventDefault();const msg=document.getElementById("statementsMessage");
+ if(!(await checkMdaAdmin())){msg.textContent="Administrator access required.";return;}
+ const amount=Number(document.getElementById("stAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){msg.textContent="Enter an amount greater than zero.";return;}
+ const row={entry_date:document.getElementById("stDate").value,kind:document.getElementById("stKind").value,category:document.getElementById("stCategory").value.trim()||null,description:document.getElementById("stDesc").value.trim()||null,amount,currency:document.getElementById("stCurrency").value};
+ msg.textContent="Saving...";
+ const {error}=await supabaseClient.from("mda_finance_entries").insert([row]);
+ if(error){msg.textContent="Unable to save entry: "+error.message;return;}
+ this.reset();document.getElementById("stDate").value=new Date().toISOString().slice(0,10);
+ await loadStatements();msg.textContent="Entry saved. Statements updated.";
 });
 
-document.getElementById("downloadStatementsPdfButton")?.addEventListener("click", async function () {
- if (!window.jspdf?.jsPDF) {
-  alert("The PDF library has not loaded. Please refresh the page and try again.");
-  return;
+document.getElementById("refreshReportsButton").addEventListener("click",loadStatements);
+document.getElementById("reportCurrency").addEventListener("change",renderStatements);
+document.getElementById("reportRange").addEventListener("change",renderStatements);
+
+// Load statements automatically whenever the reports load (admin login)
+const mdaLoadReportsOriginal=loadFinancialReports;
+loadFinancialReports=async function(){await mdaLoadReportsOriginal();await loadStatements();};
+window.loadFinancialReports=loadFinancialReports;
+// ---------------- MDA STATEMENTS PDF ----------------
+let mdaStmtExport=null;
+
+async function downloadStatementsPDF(){
+ const x=mdaStmtExport;
+ if(!x){alert("Please load the statements first, then try again.");return;}
+ if(!window.jspdf?.jsPDF){alert("The PDF library has not loaded. Please refresh the page and try again.");return;}
+ try{
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const logo=await mdaPdfLogo();
+  const stamp=new Date().toISOString().slice(0,10);
+  mdaPdfHeader(doc,"Financial Statements","MDA-FS-"+x.cur+"-"+stamp);
+  if(logo)doc.addImage(logo,"PNG",14,9,38,24);
+  const fmt=v=>v<0?"("+mdaMoney(-v,x.cur)+")":mdaMoney(v,x.cur);
+  let y=73;
+
+  const section=(title,sub,rows,newPage)=>{
+   if(newPage){doc.addPage();y=20;}
+   doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(9,41,87);
+   doc.text(title+" ("+x.cur+")",14,y);y+=6;
+   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90,100,115);
+   doc.text(sub,14,y);y+=8;
+   doc.setFontSize(10);
+   for(const [label,v,cls] of rows){
+    if(y>268){doc.addPage();y=20;}
+    if(cls==="st-h"){doc.setFillColor(238,243,250);doc.rect(14,y-4.8,182,7,"F");doc.setFont("helvetica","bold");doc.setTextColor(9,41,87);}
+    else if(cls==="st-t"){doc.setDrawColor(9,41,87);doc.setLineWidth(.4);doc.line(14,y-4.8,196,y-4.8);doc.setFont("helvetica","bold");doc.setTextColor(23,36,58);}
+    else{doc.setFont("helvetica","normal");doc.setTextColor(23,36,58);}
+    const text=v===null?"":(typeof v==="number"?fmt(v):String(v));
+    if(typeof v==="string"&&text.length>28){
+     doc.text(label,20,y);y+=6;y=mdaPdfText(doc,text,20,y,170);y+=1;continue;
+    }
+    doc.text(label,cls==="st-in"?20:16,y);
+    if(text)doc.text(text,194,y,{align:"right"});
+    y+=7;
+   }
+  };
+
+  section("Income Statement",x.label,x.isRows,false);
+  section("Cash Flow Statement",x.label,x.cfRows,true);
+  section("Balance Sheet","As at "+x.asAt,x.bsRows,true);
+
+  y+=6;
+  if(y>262){doc.addPage();y=20;}
+  doc.setFont("helvetica","italic");doc.setFontSize(8);doc.setTextColor(90,100,115);
+  mdaPdfText(doc,"Simplified management statements (unaudited). They do not include depreciation, tax or unpaid expenses, and depend on the entries recorded in the MDA system.",14,y,180,4);
+
+  mdaPdfSave(doc,"MDA_Financial_Statements_"+x.cur+"_"+stamp);
+ }catch(err){
+  console.error("Statements PDF error:",err);
+  alert("Unable to generate the statements PDF: "+(err.message||err));
  }
- if (!mdaLatestStatementSnapshot) await loadFinancialReports();
- const s = mdaLatestStatementSnapshot;
- if (!s) return;
- const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
- const logo = await mdaPdfLogo();
- mdaPdfHeader(doc, "Financial Statements", s.currency + " Statement");
- if (logo) doc.addImage(logo, "PNG", 14, 9, 38, 24);
- let y = 73;
- doc.setFontSize(10);
- doc.setTextColor(23, 36, 58);
- const rows = [
-  ["Currency: ", s.currency],
-  ["Invoiced Revenue: ", mdaMoney(s.revenue, s.currency)],
-  ["Recorded Expenses: ", mdaMoney(s.expenses, s.currency)],
-  ["Net Profit / (Loss): ", mdaMoney(s.netIncome, s.currency)],
-  ["Verified Cash Received: ", mdaMoney(s.verifiedCashIn, s.currency)],
-  ["Net Cash Flow: ", mdaMoney(s.netCashFlow, s.currency)],
-  ["Receivables Balance: ", mdaMoney(s.receivables, s.currency)]
- ];
- for (const [k, v] of rows) {
-  y = mdaPdfText(doc, k + v, 14, y, 180);
+}
+document.getElementById("downloadStatementsPdfButton").addEventListener("click",downloadStatementsPDF);
+  
+// ---------------- MDA PAYMENT RECEIPTS ----------------
+function mdaAddReceiptButton(entry,payment){
+ if(!payment||payment.status!=="Verified")return;
+ const b=document.createElement("button");
+ b.type="button";b.className="btn btn-blue";b.textContent="Download Receipt";
+ b.addEventListener("click",()=>downloadMdaReceiptPDF(payment.id,b));
+ entry.appendChild(b);
+}
+async function downloadMdaReceiptPDF(paymentId,button){
+ const label=button?button.textContent:"";
+ try{
+  if(!window.jspdf?.jsPDF){alert("The PDF library has not loaded. Please refresh the page and try again.");return;}
+  if(button){button.disabled=true;button.textContent="Preparing...";}
+  const {data:sessionData}=await supabaseClient.auth.getSession();
+  const user=sessionData?.session?.user;
+  if(!user){alert("Please log in again to download this receipt.");return;}
+
+  const {data:pay,error}=await supabaseClient.from("payments")
+   .select("id,invoice_id,client_id,amount,currency,payment_method,payment_reference,status,created_at,verified_at")
+   .eq("id",paymentId).single();
+  if(error||!pay)throw error||new Error("Payment not found.");
+  if(pay.status!=="Verified")throw new Error("A receipt is only available for verified payments.");
+  const isAdmin=await checkMdaAdmin();
+  if(!isAdmin&&pay.client_id!==user.id)throw new Error("You are not authorised to download this receipt.");
+
+  const [invRes,profRes,allRes]=await Promise.all([
+   supabaseClient.from("invoices").select("id,invoice_number,quotation_id,currency,total").eq("id",pay.invoice_id).maybeSingle(),
+   supabaseClient.from("profiles").select("full_name,email,phone,address,country,client_number").eq("id",pay.client_id).single(),
+   supabaseClient.from("payments").select("id,amount,created_at,verified_at").eq("invoice_id",pay.invoice_id).eq("status","Verified")
+  ]);
+  if(invRes.error)throw invRes.error;
+  if(profRes.error)throw profRes.error;
+  if(allRes.error)throw allRes.error;
+  const inv=invRes.data||{},profile=profRes.data||{};
+  const cur=pay.currency||inv.currency||"USD";
+
+  let request={};
+  if(inv.quotation_id){
+   const {data:q}=await supabaseClient.from("quotations").select("request_id").eq("id",inv.quotation_id).maybeSingle();
+   if(q?.request_id){const {data:r}=await supabaseClient.from("service_requests").select("service_name,service_category").eq("id",q.request_id).maybeSingle();request=r||{};}
+  }
+
+  const when=p=>new Date(p.verified_at||p.created_at).getTime();
+  const ordered=(allRes.data||[]).slice().sort((a,b)=>when(a)-when(b)||String(a.id).localeCompare(String(b.id)));
+  let paidToDate=0;
+  for(const p of ordered){paidToDate+=Number(p.amount||0);if(p.id===pay.id)break;}
+  const invoiceTotal=Number(inv.total||0);
+  const balance=Math.max(0,invoiceTotal-paidToDate);
+  const paidInFull=invoiceTotal>0&&balance<0.005;
+  const receiptNo="RCT-"+String(pay.id).replace(/-/g,"").slice(0,8).toUpperCase();
+  const dateText=new Date(pay.verified_at||pay.created_at).toLocaleDateString();
+
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const logo=await mdaPdfLogo();
+  mdaPdfHeader(doc,"Payment Receipt",receiptNo);
+  if(logo)doc.addImage(logo,"PNG",14,9,38,24);
+
+  let y=73;
+  doc.setFontSize(10);doc.setTextColor(23,36,58);doc.setFont("helvetica","bold");
+  doc.text("RECEIVED FROM",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [
+   "Client: "+(profile.full_name||"Client"),
+   "Client Number: "+(profile.client_number||"Not available"),
+   "Email: "+(profile.email||""),
+   "Phone: "+(profile.phone||""),
+   "Address: "+[profile.address,profile.country].filter(Boolean).join(", ")
+  ].forEach(line=>{y=mdaPdfText(doc,line,14,y,180);});
+
+  y+=6;
+  doc.setFillColor(243,246,251);doc.rect(14,y-5,182,24,"F");
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(86,100,122);
+  doc.text("Amount received",20,y+2);
+  doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setTextColor(9,41,87);
+  doc.text(mdaMoney(pay.amount,cur),20,y+13);
+  doc.setDrawColor(paidInFull?22:245,paidInFull?139:189,paidInFull?80:40);doc.setLineWidth(.8);
+  doc.setTextColor(paidInFull?22:176,paidInFull?139:128,paidInFull?80:0);
+  doc.setFontSize(11);
+  doc.roundedRect(148,y+1,44,12,2,2,"S");
+  doc.text(paidInFull?"PAID IN FULL":"PART PAYMENT",170,y+8.5,{align:"center"});
+  y+=30;
+
+  doc.setFontSize(10);doc.setTextColor(23,36,58);doc.setFont("helvetica","bold");
+  doc.text("PAYMENT DETAILS",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [
+   "Receipt number: "+receiptNo,
+   "Date verified: "+dateText,
+   "Payment method: "+(pay.payment_method||"Not specified"),
+   "Payment reference: "+(pay.payment_reference||"Not supplied"),
+   "Invoice: "+(inv.invoice_number||"Not available"),
+   "Service: "+(request.service_name||request.service_category||"Professional services")
+  ].forEach(line=>{y=mdaPdfText(doc,line,14,y,180);});
+
+  y+=6;
+  doc.setFont("helvetica","bold");doc.text("INVOICE SUMMARY",14,y);y+=7;
+  doc.setFont("helvetica","normal");
+  [["Invoice total",invoiceTotal],["Total paid to date (verified)",paidToDate],["Balance remaining",balance]].forEach(([l,v],i)=>{
+   doc.setFont("helvetica",i===2?"bold":"normal");
+   doc.text(l,14,y);doc.text(mdaMoney(v,cur),194,y,{align:"right"});y+=7;
+  });
+
+  y+=8;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  y=mdaPdfText(doc,paidInFull
+   ?"This invoice is now fully paid. Completed deliverables are released to your portal. Thank you for choosing Motion Digital & Accounts Services."
+   :"This receipt confirms the payment above was received and verified by MDA. The remaining balance is payable before final deliverables are released.",14,y,180,5);
+
+  mdaPdfSave(doc,"MDA_Receipt_"+receiptNo);
+ }catch(err){
+  console.error("Receipt PDF error:",err);
+  alert("Unable to generate receipt: "+(err.message||err));
+ }finally{
+  if(button){button.disabled=false;button.textContent=label;}
  }
- mdaPdfSave(doc, "MDA_Financial_Statements_" + s.currency);
+}
+window.downloadMdaReceiptPDF=downloadMdaReceiptPDF;
+  
+// MDA AUTOMATIC IDLE SESSION TIMEOUT
+const MDA_IDLE_TIMEOUT = 15 * 60 * 1000;
+let mdaIdleTimer = null;
+let mdaIdleListenersInstalled = false;
+
+function resetMdaIdleTimer() {
+    if (mdaIdleTimer) clearTimeout(mdaIdleTimer);
+
+    mdaIdleTimer = setTimeout(() => {
+        logoutClient("expired");
+    }, MDA_IDLE_TIMEOUT);
+}
+
+function startMdaIdleTimer() {
+    if (!mdaIdleListenersInstalled) {
+        [
+            "mousemove",
+            "mousedown",
+            "keydown",
+            "touchstart",
+            "scroll",
+            "click"
+        ].forEach(eventName => {
+            document.addEventListener(eventName, resetMdaIdleTimer, {
+                passive: true
+            });
+        });
+
+        mdaIdleListenersInstalled = true;
+    }
+
+    resetMdaIdleTimer();
+}
+
+function stopMdaIdleTimer() {
+    if (mdaIdleTimer) {
+        clearTimeout(mdaIdleTimer);
+        mdaIdleTimer = null;
+    }
+
+    if (mdaIdleListenersInstalled) {
+        [
+            "mousemove",
+            "mousedown",
+            "keydown",
+            "touchstart",
+            "scroll",
+            "click"
+        ].forEach(eventName => {
+            document.removeEventListener(eventName, resetMdaIdleTimer);
+        });
+
+        mdaIdleListenersInstalled = false;
+    }
+}
+
+async function loadClientDashboard(user){
+ const message=document.getElementById("loginMessage");message.textContent="Loading your client account...";
+ const {data:profile,error}=await supabaseClient.from("profiles").select("client_number, full_name, email, phone, whatsapp, country, address").eq("id",user.id).single();
+ if(error){message.textContent="Your account was authenticated, but your client profile could not be loaded. Please contact MDA.";console.error("Client profile load failed:",error);return;}
+ document.getElementById("clientWelcome").textContent="Welcome, "+(profile.full_name||"MDA Client");
+ document.getElementById("clientNumber").textContent=profile.client_number||"Pending";document.getElementById("clientEmail").textContent=profile.email||user.email||"";
+ document.getElementById("profileName").value=profile.full_name||"";document.getElementById("profileEmail").value=profile.email||user.email||"";
+ document.getElementById("profilePhone").value=profile.phone||"";document.getElementById("profileWhatsapp").value=profile.whatsapp||"";
+ document.getElementById("profileCountry").value=profile.country||"";document.getElementById("profileAddress").value=profile.address||"";
+
+ startMdaIdleTimer();
+
+ message.textContent="";
+ if(await checkMdaAdmin()){showPortalForm("adminDashboard");await loadAdminDashboard();}else{showPortalForm("dashboard");}
+}
+
+async function logoutClient(reason = "manual") {
+    stopMdaIdleTimer();
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    [
+        "dashboardBox",
+        "adminDashboardBox",
+        "serviceRequestsBox",
+        "registerBox",
+        "resetBox",
+        "newPasswordBox"
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginPassword").value = "";
+
+    showPortalForm("login");
+
+    if (reason === "expired") {
+        setMessage("loginMessage", "Your session expired after 15 minutes of inactivity. Please log in again.");
+    } else {
+        setMessage("loginMessage", "You have logged out successfully.");
+    }
+}
+
+window.logoutClient = logoutClient;
+window.loadMyServiceRequests = loadMyServiceRequests;
+window.loadAdminDashboard = loadAdminDashboard;
+
+async function checkExistingClientSession(){
+ if(mdaPasswordRecoveryMode){showPortalForm("newPassword");return;}
+ const {data,error}=await supabaseClient.auth.getSession();if(error){console.error("Could not check existing session:",error);return;}
+ if(data.session?.user)await loadClientDashboard(data.session.user);
+}
+
+// Supabase emits PASSWORD_RECOVERY when the user follows a password-reset link.
+// Show the new-password form instead of routing the recovery session to the dashboard.
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  mdaPasswordRecoveryMode=true;
+  setTimeout(()=>showPortalForm("newPassword"),0);
+ }
 });
+if(mdaPasswordRecoveryMode){showPortalForm("newPassword");}
+  // ---------------- MDA TABBED DASHBOARDS ----------------
+(function(){
+ const st=document.createElement("style");
+ st.textContent=".mda-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 6px;border-bottom:2px solid #e0e7f1;-webkit-overflow-scrolling:touch}.mda-tab{flex:0 0 auto;background:#eef3fa;color:#092957;border:0;border-radius:20px;padding:10px 16px;font-weight:bold;font-size:14px;cursor:pointer;white-space:nowrap}.mda-tab.on{background:#092957;color:#fff;box-shadow:0 2px 8px rgba(9,41,87,.3)}.mda-panel{display:none;padding-top:8px}.mda-panel.on{display:block}.mda-filters{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:10px;padding:12px 14px;margin:10px 0}";
+ document.head.appendChild(st);
+})();
+
+function mdaMakeTabs(boxId,groups,filterTabs){
+ const box=document.getElementById(boxId);
+ if(!box||box.dataset.tabbed)return;
+ box.dataset.tabbed="1";
+ const keep=el=>el.id==="adminMessage"||(el.getAttribute("onclick")||"").includes("logoutClient");
+ const kids=[...box.children];
+ const anchor=kids.find(keep)||null;
+ const bar=document.createElement("div");bar.className="mda-tabs";bar.setAttribute("role","tablist");
+ const wrap=document.createElement("div");
+ const panels={},buttons={};
+ groups.forEach(g=>{
+  const p=document.createElement("div");p.className="mda-panel";panels[g.key]=p;wrap.appendChild(p);
+  const b=document.createElement("button");b.type="button";b.className="mda-tab";b.textContent=g.label;b.setAttribute("role","tab");buttons[g.key]=b;bar.appendChild(b);
+ });
+ let current=null;
+ kids.forEach(el=>{
+  if(keep(el)){current=null;return;}
+  if(el.tagName==="H3"){const t=el.textContent.trim();const g=groups.find(x=>x.prefixes.some(pr=>t.startsWith(pr)));if(g)current=g.key;}
+  if(!current)return;
+  if(el.tagName==="HR"){el.remove();return;}
+  panels[current].appendChild(el);
+ });
+ const filters=document.createElement("div");filters.className="mda-filters";
+ if(filterTabs.length){["label[for=reportCurrency]","#reportCurrency","label[for=reportRange]","#reportRange","#refreshReportsButton"].forEach(s=>{const e=box.querySelector(s);if(e)filters.appendChild(e);});}
+ box.insertBefore(bar,anchor);box.insertBefore(wrap,anchor);
+ function select(key){
+  Object.keys(panels).forEach(k=>{panels[k].classList.toggle("on",k===key);buttons[k].classList.toggle("on",k===key);buttons[k].setAttribute("aria-selected",k===key);});
+  if(filters.childNodes.length&&filterTabs.includes(key)){const h=panels[key].querySelector("h3");if(h)h.after(filters);}
+  if(typeof mdaCharts!=="undefined")mdaCharts.forEach(c=>{try{c.resize();}catch(_){}});
+  try{sessionStorage.setItem("mdaTab:"+boxId,key);}catch(_){}
+ }
+ bar.addEventListener("click",e=>{const b=e.target.closest(".mda-tab");if(!b)return;const k=Object.keys(buttons).find(x=>buttons[x]===b);if(k)select(k);});
+ let first=groups[0].key;
+ try{const s=sessionStorage.getItem("mdaTab:"+boxId);if(s&&panels[s])first=s;}catch(_){}
+ select(first);
+}
+
+mdaMakeTabs("adminDashboardBox",[
+ {key:"clients",label:"Clients & Requests",prefixes:["Registered Clients","Service Request Management"]},
+ {key:"quotes",label:"Quotations",prefixes:["Quotation Management"]},
+ {key:"invoices",label:"Invoices & Payments",prefixes:["Invoice Management"]},
+ {key:"docs",label:"Documents",prefixes:["Client Document Management"]},
+ {key:"reports",label:"Reports",prefixes:["Financial Reports"]},
+ {key:"statements",label:"Statements",prefixes:["Financial Statements"]}
+],["reports","statements"]);
+
+mdaMakeTabs("dashboardBox",[
+ {key:"profile",label:"My Profile",prefixes:["My Profile"]},
+ {key:"requests",label:"Requests",prefixes:["My Service Requests"]},
+ {key:"quotes",label:"Quotations",prefixes:["My Quotations"]},
+ {key:"invoices",label:"Invoices & Payments",prefixes:["My Invoices"]},
+ {key:"docs",label:"Documents",prefixes:["My Documents"]}
+],[]);
+checkExistingClientSession();
 </script>
 </body>
 </html>
