@@ -1,0 +1,121 @@
+
+:root{--navy:#092957;--blue:#0755D8;--gold:#F5BD28;--light:#f3f6fb;--dark:#17243a}
+*{box-sizing:border-box;scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--dark);line-height:1.65}
+header{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-weight:800;font-size:21px;line-height:1.2}.logo span{color:var(--gold)}.tagline{font-size:12px;color:#dce8ff}
+nav{display:flex;gap:17px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:13px;font-weight:bold}nav a:hover{color:var(--gold)}
+.hero{background:linear-gradient(120deg,#092957,#0755D8);color:white;text-align:center;padding:85px 20px}.hero h1{font-size:clamp(32px,5vw,52px);margin:0 0 12px}.hero p{max-width:700px;margin:0 auto 25px;font-size:18px}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);padding:12px 19px;border-radius:7px;text-decoration:none;font-weight:bold;margin:5px;border:0;cursor:pointer}.btn:hover{opacity:.88}.btn-blue{background:var(--blue);color:white}
+section{padding:55px 6%}.section-title{text-align:center;color:var(--navy);font-size:30px;margin:0 0 10px}.section-intro{text-align:center;max-width:780px;margin:0 auto 32px;color:#56647a}
+.about{background:var(--light);text-align:center}.about p{max-width:850px;margin:12px auto}.services{background:white}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}.service-card{background:white;border:1px solid #e0e7f1;border-radius:12px;padding:23px;box-shadow:0 4px 15px rgba(9,41,87,.07);display:flex;flex-direction:column;min-width:0}
+.service-card h3{color:var(--navy);margin:0 0 10px;font-size:20px}.service-card ul{padding-left:20px;margin:5px 0 18px;flex:1}.service-card li{margin:5px 0}
+.enquiry{display:flex;flex-direction:column;gap:8px;margin-top:auto}.enquiry a{text-align:center;padding:11px 8px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px}.whatsapp{background:#168b50;color:white}.email{background:var(--blue);color:white}
+.quotation{background:var(--light);text-align:center}.quote-panel{max-width:760px;margin:auto;background:white;padding:28px;border-radius:12px;box-shadow:0 4px 15px rgba(9,41,87,.07)}.quote-panel p{margin:8px 0 18px}.currency{padding:12px;width:100%;max-width:250px;border:1px solid #cbd5e1;border-radius:6px;font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;text-align:center}.step{background:var(--light);padding:20px;border-radius:10px}.step strong{display:block;color:var(--blue);font-size:20px}
+.portal{background:var(--navy);color:white;text-align:center}.portal-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:22px}
+.portal-box{display:none;width:calc(100% - 30px);max-width:1000px;margin:25px auto;padding:25px;background:white;color:#17243a;border-radius:12px;text-align:left}
+.portal-box input,.portal-box select,.portal-box textarea{display:block;width:100%;padding:12px;margin:10px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;font-family:Arial,Helvetica,sans-serif}.portal-box button{cursor:pointer}.portal-message{margin-top:12px;font-weight:bold;overflow-wrap:anywhere}
+.portal h2{color:white}.portal p{max-width:700px;margin:12px auto}#myRequestsList{background:#fff;color:#17243a;padding:12px;border-radius:8px}#myRequestsList *{color:#17243a}#historyMessage{color:#092957}
+#serviceRequestsBox{background:#fff;color:#17243a}#serviceRequestsBox h3,#serviceRequestsBox label,#serviceRequestsBox p{color:#17243a}
+#adminDashboardBox{max-width:1100px}#adminDashboardBox .service-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}#adminDashboardBox .service-card h2{color:#092957;font-size:32px;font-weight:800}
+#adminClientsList,#adminRequestsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:15px}
+.quote-item-row{display:grid;grid-template-columns:minmax(140px,2fr) minmax(75px,.7fr) minmax(100px,1fr) auto;gap:8px;align-items:center;margin:8px 0}.quote-item-row input{margin:0!important;min-width:0}.quote-summary{background:#f3f6fb;border:1px solid #dbe4f0;border-radius:8px;padding:14px;margin:12px 0}.quote-card{border:1px solid #d5deea;border-radius:9px;padding:15px;margin:12px 0;background:#f8faff}.quote-card h4{margin:0 0 8px;color:#092957}.quote-actions{display:flex;gap:8px;flex-wrap:wrap}.quote-actions button{margin:4px 0}.invoice-card{border:1px solid #cbd8e8;border-left:5px solid #0755D8;border-radius:9px;padding:16px;margin:14px 0;background:#f8faff}.invoice-card h4{margin:0 0 8px;color:#092957}.payment-entry{background:#fff;border:1px solid #e0e7f1;border-radius:7px;padding:11px;margin:9px 0}.invoice-summary{background:#eef3fa;border-radius:7px;padding:10px;margin:10px 0}.invoice-actions{display:flex;gap:8px;flex-wrap:wrap}.invoice-actions button{margin:3px 0}@media(max-width:600px){.quote-item-row{grid-template-columns:1fr 1fr}.quote-item-row input:first-child{grid-column:1/-1}.quote-item-row button{grid-column:1/-1}}
+.contact{background:var(--light);text-align:center}.contact a{color:var(--blue);font-weight:bold;text-decoration:none}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;max-width:850px;margin:25px auto}.contact-item{background:white;padding:18px;border-radius:9px}
+footer{background:#061b38;color:white;text-align:center;padding:25px 15px;font-size:13px}footer a{color:var(--gold)}.float-wa{position:fixed;bottom:18px;right:18px;background:#168b50;color:white;padding:13px 17px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #555;z-index:10}
+@media(max-width:600px){header{justify-content:center;text-align:center}nav{justify-content:center;gap:12px}.hero{padding:60px 17px}section{padding:42px 5%}.section-title{font-size:26px}.portal-box{padding:18px}#adminDashboardBox{width:calc(100% - 20px)}}
+
+
+#mdaFin{margin:14px 0;color:#17243a}#mdaFin .k,#mdaFin .c{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#mdaFin .c{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));margin-top:12px}
+#mdaFin .b{border:1px solid #dbe4f0;border-radius:10px;padding:12px;min-width:0}#mdaFin .k b{display:block;font-size:20px;color:#092957;overflow-wrap:anywhere}#mdaFin h4{margin:0 0 8px}
+#mdaFin .r{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;font-size:12px;margin:4px 0}#mdaFin i{display:block;height:10px;border-radius:5px}
+
+
+body.mda-app>header,body.mda-app footer,body.mda-app main>section:not(#portal),body.mda-app #portal>:not(.portal-box){display:none!important}
+body.mda-app #portal{padding:64px 8px 16px;min-height:100vh}body.mda-app.mda-admin .float-wa{display:none}
+body.mda-app .pk-tiles,body.mda-app .pk-sec,body.mda-app .pk-back{display:none!important}
+body.mda-app .portal-box.pk-opened:not(.mda-finview)>:not(:has(>.mda-panel)){display:none!important}
+body.mda-app .portal-box{margin-top:8px;width:100%}
+#mdaTop,#mdaShade,#mdaSide{display:none;position:fixed}
+body.mda-app #mdaTop{display:flex;gap:12px;align-items:center;top:0;left:0;right:0;padding:8px 12px;background:#061b38;color:#fff;z-index:1000;font-weight:bold}
+#mdaTop button{font-size:22px;background:none;border:0;color:#fff;padding:4px 10px;cursor:pointer}
+#mdaShade{inset:0;background:rgba(0,0,0,.45);z-index:1001}
+#mdaSide{top:0;bottom:0;left:0;width:min(280px,82vw);background:#092957;z-index:1002;overflow-y:auto;padding:14px}
+#mdaSide button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:13px 10px;font-size:15px;font-weight:bold;cursor:pointer}
+body.mda-app.mda-menu #mdaShade,body.mda-app.mda-menu #mdaSide{display:block}
+#adminDashboardBox:not(.mda-finview) #mdaFin{display:none}#adminDashboardBox.mda-finview>:not(#mdaFin){display:none!important}
+
+
+#adminDashboardBox:not(.mda-modview) #mdaMod{display:none}
+#adminDashboardBox.mda-modview>:not(#mdaMod){display:none!important}
+#mdaMod input,#mdaMod select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaMod .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-autoview) #mdaAuto,#dashboardBox:not(.mda-helpview) #mdaHelp{display:none}
+#adminDashboardBox.mda-autoview>:not(#mdaAuto),#dashboardBox.mda-helpview>:not(#mdaHelp){display:none!important}
+#mdaAuto select,#mdaHelp input,#mdaHelp select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaAuto .item,#mdaHelp .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#dashboardBox:not(.mda-workview) #mdaWork{display:none}
+#dashboardBox.mda-workview>:not(#mdaWork){display:none!important}
+#mdaWork input,#mdaWork select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaWork .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-docview) #mdaDocs,#adminDashboardBox:not(.mda-bizview) #mdaBiz{display:none}
+#adminDashboardBox.mda-docview>:not(#mdaDocs),#adminDashboardBox.mda-bizview>:not(#mdaBiz){display:none!important}
+#mdaDocs input,#mdaDocs select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaDocs .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-recview) #mdaRec,#adminDashboardBox:not(.mda-branchview) #mdaBranch{display:none}
+#adminDashboardBox.mda-recview>:not(#mdaRec),#adminDashboardBox.mda-branchview>:not(#mdaBranch){display:none!important}
+#mdaRec input,#mdaRec select,#mdaBranch select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaRec .item,#mdaBranch .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-opsview) #mdaOps{display:none}
+#adminDashboardBox.mda-opsview>:not(#mdaOps){display:none!important}
+#mdaOps .board{display:flex;gap:8px;overflow-x:auto}
+#mdaOps .col{flex:0 0 75%;max-width:280px}
+#mdaOps .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+#mdaOps select{width:100%;padding:8px}
+
+
+#adminDashboardBox:not(.mda-owedview) #mdaOwed{display:none}
+#adminDashboardBox.mda-owedview>:not(#mdaOwed){display:none!important}
+#mdaOwed .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-signview) #mdaSignA,#dashboardBox:not(.mda-signview) #mdaSignC{display:none}
+#adminDashboardBox.mda-signview>:not(#mdaSignA),#dashboardBox.mda-signview>:not(#mdaSignC){display:none!important}
+.mda-sign input,.mda-sign select,.mda-sign textarea{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+.mda-sign .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.mda-sign .body{white-space:pre-wrap}
+
+
+#adminDashboardBox:not(.mda-alertview) #mdaAlert,#adminDashboardBox:not(.mda-toolview) #mdaTool{display:none}
+#adminDashboardBox.mda-alertview>:not(#mdaAlert),#adminDashboardBox.mda-toolview>:not(#mdaTool){display:none!important}
+#mdaTool input,#mdaTool select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaAlert .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-hrview) #mdaHr{display:none}
+#adminDashboardBox.mda-hrview>:not(#mdaHr){display:none!important}
+#mdaHr input,#mdaHr select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaHr .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+
+#adminDashboardBox:not(.mda-payview) #mdaPay{display:none}
+#adminDashboardBox.mda-payview>:not(#mdaPay){display:none!important}
+#mdaPay input,#mdaPay select{width:100%;margin:4px 0 8px;padding:9px;box-sizing:border-box}
+#mdaPay .item{border:1px solid #dbe4f0;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+
+/* Bank reconciliation, budgets and assets: full-width cards, wide tables scroll inside */
+.service-grid:has(#mdaBankName){grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));}
+.service-grid:has(#mdaBankName)>.service-card{min-width:0;}
+.service-grid:has(#mdaBankName) .service-card div{max-width:100%;overflow-x:auto;}
+.service-grid:has(#mdaBankName) .service-card table{width:max-content;min-width:100%;}
+.service-grid:has(#mdaBankName) .service-card td,.service-grid:has(#mdaBankName) .service-card th{white-space:nowrap;}
